@@ -1,6 +1,6 @@
 package com.aicleanerstorage.spaceclean.app.view.common.files.ui.part
 
-import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.lazy.LazyListState
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileImageDisplayItem
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileImageGroupDisplayItem
 
@@ -10,9 +10,7 @@ data class FileManagerSimilarPhotosParams(
     val totalCount: Int,
     val totalSizeBytes: Long,
     val selectedIds: Set<Int>,
-    val allSelected: Boolean,
-    val scrollState: ScrollState,
-    val onToggleAll: () -> Unit,
+    val listState: LazyListState,
     val onToggleGroup: (FileImageGroupDisplayItem) -> Unit,
     val onSelect: (Int) -> Unit,
     val onOpenDetail: (FileImageDisplayItem) -> Unit,

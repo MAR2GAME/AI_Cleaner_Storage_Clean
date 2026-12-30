@@ -130,7 +130,10 @@ fun LazyListScope.appSections(
     if (unlockedApps.isNotEmpty()) {
         item {
             Text(
-                text = stringResource(R.string.my_apps),
+                text =
+                    stringResource(
+                        if (lockedApps.isNotEmpty()) R.string.unlocked_apps else R.string.my_apps,
+                    ),
                 color = AppLockNavy,
                 fontSize = 20.sp,
                 lineHeight = 24.sp,

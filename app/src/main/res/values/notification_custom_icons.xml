@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="drawable" name="ic_push_custom_1">@drawable/junk_cleaning_trash_figma</item>
+    <item type="drawable" name="ic_push_custom_2">@drawable/home_virus_figma_cropped</item>
+    <item type="drawable" name="ic_push_custom_3">@drawable/home_app_lock_figma</item>
+    <item type="drawable" name="ic_push_custom_4">@drawable/ic_similar_photos</item>
+    <item type="drawable" name="ic_push_custom_5">@drawable/ic_file_manager_videos</item>
+    <item type="drawable" name="ic_push_custom_6">@drawable/ic_toolbox_app_usage</item>
+    <item type="drawable" name="ic_push_custom_7">@drawable/ic_battery</item>
+    <item type="drawable" name="ic_push_custom_8">@drawable/ic_toolbox_notification_cleaner</item>
+    <item type="drawable" name="ic_push_custom_9">@drawable/ic_toolbox_whatsapp_cleaner</item>
+    <item type="drawable" name="ic_push_custom_10">@drawable/ic_toolbox_network_scan</item>
+</resources>

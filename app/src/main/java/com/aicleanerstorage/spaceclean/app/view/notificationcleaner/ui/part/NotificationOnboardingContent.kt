@@ -69,9 +69,9 @@ private fun NotificationCleanerGuideCarousel(modifier: Modifier = Modifier) {
 
     LaunchedEffect(pagerState) {
         while (true) {
+            delay(NOTIFICATION_GUIDE_SLIDE_DELAY_MILLIS)
             val nextPage = (pagerState.currentPage + 1) % NotificationGuideSlides.size
             pagerState.animateScrollToPage(nextPage)
-            delay(NOTIFICATION_GUIDE_SLIDE_DELAY_MILLIS)
         }
     }
 

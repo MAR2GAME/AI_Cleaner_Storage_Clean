@@ -1,6 +1,7 @@
 package com.aicleanerstorage.spaceclean.app.view.junkclean.ui.part
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,6 +69,7 @@ private fun ScanSizeLabel(formattedSize: String) {
     Column(
         modifier = Modifier.size(112.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = sizeMainValue(formattedSize),

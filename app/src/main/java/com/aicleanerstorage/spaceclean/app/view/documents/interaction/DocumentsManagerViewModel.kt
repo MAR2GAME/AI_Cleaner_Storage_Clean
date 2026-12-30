@@ -3,6 +3,7 @@ package com.aicleanerstorage.spaceclean.app.view.documents.interaction
 import androidx.lifecycle.viewModelScope
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FILE_DELETE_ANIMATION_MIN_MILLIS
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileListIconKind
+import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileListProjection
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileManagerEvent
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileOperationError
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileOperationPhase
@@ -10,7 +11,7 @@ import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileOpe
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FilePageAction
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FilePageState
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.IndexedFileItem
-import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.buildListTabs
+import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.buildFileListProjection
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.openDetailIndex
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.toFileOperationError
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.toUiText
@@ -40,7 +41,8 @@ class DocumentsManagerViewModel(
 ) : MviViewModel<DocumentsUiState, FilePageAction, FileManagerEvent>(DocumentsUiState()) {
     private val operations =
         FileOperations<DocumentsSnapshot>(viewModelScope, ioDispatcher) {
-            DocumentsSnapshot(repository.loadDocuments().sortedByDescending { it.sizeBytes }.withSelectionIds())
+            val items = repository.loadDocuments().sortedByDescending { it.sizeBytes }.withSelectionIds()
+            DocumentsSnapshot(items, buildFileListProjection(items, FileListIconKind.Document))
         }
 
     private var exitRequested = false
@@ -113,6 +115,7 @@ class DocumentsManagerViewModel(
                         page = FilePageState(phase = FileOperationPhase.Scanning),
                         tabs = emptyList(),
                         selectedTabIndex = 0,
+                        listItems = emptyList(),
                     )
                 }
             },
@@ -124,7 +127,8 @@ class DocumentsManagerViewModel(
                                 phase = if (snapshot.items.isEmpty()) FileOperationPhase.NoResults else FileOperationPhase.Browsing,
                                 items = snapshot.items,
                             ),
-                        tabs = buildListTabs(snapshot.items, FileListIconKind.Document),
+                        tabs = snapshot.projection.tabs,
+                        listItems = snapshot.projection.items,
                     )
                 }
             },
@@ -204,7 +208,8 @@ class DocumentsManagerViewModel(
                 setState {
                     it.copy(
                         page = it.page.afterDelete(outcome, snapshot.items),
-                        tabs = buildListTabs(snapshot.items, FileListIconKind.Document),
+                        tabs = snapshot.projection.tabs,
+                        listItems = snapshot.projection.items,
                     )
                 }
             },
@@ -238,5 +243,6 @@ class DocumentsManagerViewModel(
 
     private data class DocumentsSnapshot(
         val items: List<IndexedFileItem>,
+        val projection: FileListProjection,
     )
 }

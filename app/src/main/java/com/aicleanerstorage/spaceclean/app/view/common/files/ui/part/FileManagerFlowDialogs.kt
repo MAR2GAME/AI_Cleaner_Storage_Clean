@@ -1,7 +1,6 @@
 package com.aicleanerstorage.spaceclean.app.view.common.files.ui.part
 
 import androidx.compose.runtime.Composable
-import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileOperationPhase
 
 @Composable
 fun FileManagerFlowDialogs(params: FileManagerFlowDialogParams) {
@@ -24,11 +23,5 @@ fun FileManagerFlowDialogs(params: FileManagerFlowDialogParams) {
         ownerState = params.permissionState,
         onCancel = params.onCancelDelete,
         onDeleteReady = params.onDeleteReady,
-    )
-
-    FileManagerNoResultsDialog(
-        visible = params.phase == FileOperationPhase.NoResults && !params.permissionState.leavingPage,
-        permissionGranted = params.permissionState.granted,
-        onBack = params.onExitConfirmed,
     )
 }

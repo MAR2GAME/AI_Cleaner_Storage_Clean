@@ -1,8 +1,11 @@
 package com.aicleanerstorage.spaceclean.app.view.applock.interaction
 
 import androidx.lifecycle.viewModelScope
+import com.aicleanerstorage.spaceclean.R
 import com.aicleanerstorage.spaceclean.base.mvi.MviViewModel
+import com.aicleanerstorage.spaceclean.base.permission.AppPermission
 import com.aicleanerstorage.spaceclean.domain.model.applock.AppLockAppModel
+import com.aicleanerstorage.spaceclean.domain.model.applock.AppLockRestriction
 import com.aicleanerstorage.spaceclean.domain.port.AppLockRepository
 import com.aicleanerstorage.spaceclean.domain.rule.AppLockPinRule
 import kotlinx.coroutines.CancellationException
@@ -49,19 +52,9 @@ class AppLockViewModel(
             is AppLockAction.PackageToggled -> togglePackage(action.packageName)
             is AppLockAction.PinDigitClicked -> addPinDigit(action.digit)
             is AppLockAction.SearchQueryChanged -> updateSearchQuery(action.query)
-            is AppLockAction.MonitoringChanged ->
-                if (!action.enabled) {
-                    setMonitoringEnabled(false)
-                } else if (currentState.missingPermissions.isEmpty()) {
-                    setMonitoringEnabled(true)
-                } else {
-                    // 权限缺失时保持关闭，Manage 页会显示权限行
-                    setState { it.copy(monitoringEnabled = false) }
-                }
-
-            is AppLockAction.PermissionClicked ->
-                sendEvent(AppLockEvent.OpenPermissionSettings(action.permission))
-
+            is AppLockAction.MonitoringChanged -> setMonitoringEnabled(action.enabled)
+            // 权限入口统一由 Route 处理；这里保持 sealed action 穷尽即可。
+            is AppLockAction.PermissionClicked -> Unit
             is AppLockAction.StatusesChanged ->
                 setState { it.copy(statuses = action.statuses) }
             is AppLockAction.AutoLockChanged -> setAutoLockEnabled(action.enabled)
@@ -127,12 +120,10 @@ class AppLockViewModel(
 
     private fun togglePackage(packageName: String) {
         val current = currentState
-        val target = current.apps.firstOrNull { it.packageName == packageName } ?: return
-        if (!target.isLocked &&
-            current.page in setOf(AppLockPage.Manage, AppLockPage.Search) &&
-            current.missingPermissions.isNotEmpty()
-        ) {
-            sendEvent(AppLockEvent.OpenPermissionSettings(current.missingPermissions.first()))
+        val app = current.apps.firstOrNull { it.packageName == packageName } ?: return
+        val restrictionToastRes = app.restriction.toastRes()
+        if (restrictionToastRes != null) {
+            setState { it.copy(toastRes = restrictionToastRes) }
             return
         }
         val updatedApps =
@@ -150,11 +141,10 @@ class AppLockViewModel(
 
     private fun toggleAllApps() {
         val lock = !currentState.allAppsLocked
-        if (lock && currentState.missingPermissions.isNotEmpty()) {
-            sendEvent(AppLockEvent.OpenPermissionSettings(currentState.missingPermissions.first()))
-            return
-        }
-        val updatedApps = currentState.apps.map { it.copy(isLocked = lock) }
+        val updatedApps =
+            currentState.apps.map { app ->
+                if (app.restriction == AppLockRestriction.None) app.copy(isLocked = lock) else app.copy(isLocked = false)
+            }
         setState { it.copy(apps = updatedApps) }
         if (currentState.page == AppLockPage.Manage) {
             repository.setLockedPackages(updatedApps.filter { it.isLocked }.map { it.packageName }.toSet())
@@ -164,11 +154,6 @@ class AppLockViewModel(
 
     private fun beginCreatePin() {
         if (!currentState.hasSelectedApps) return
-        val missing = currentState.missingPermissions.firstOrNull()
-        if (missing != null) {
-            sendEvent(AppLockEvent.OpenPermissionSettings(missing))
-            return
-        }
         cancelCompletePinJob()
         setState {
             it.copy(
@@ -293,6 +278,7 @@ class AppLockViewModel(
                     setState { AppLockReducer.pinCreated(it) }
                     loadApps()
                     syncMonitoringService()
+                    sendEvent(AppLockEvent.RequestPermission(AppPermission.Overlay))
                 } else {
                     showPinError()
                 }
@@ -302,6 +288,7 @@ class AppLockViewModel(
                 if (withContext(ioDispatcher) { repository.verifyPin(pin) }) {
                     setState { AppLockReducer.pinVerified(it) }
                     loadApps()
+                    sendEvent(AppLockEvent.RequestPermission(AppPermission.Overlay))
                 } else {
                     showPinError()
                 }
@@ -349,7 +336,13 @@ class AppLockViewModel(
                 }
             val mergedApps =
                 if (!repository.isPinSet() && existingLocks.isNotEmpty()) {
-                    apps.map { app -> existingLocks[app.packageName]?.let { app.copy(isLocked = it) } ?: app }
+                    apps.map { app ->
+                        existingLocks[app.packageName]?.let { locked ->
+                            app.copy(
+                                isLocked = locked && app.restriction == AppLockRestriction.None,
+                            )
+                        } ?: app
+                    }
                 } else {
                     apps
                 }
@@ -367,3 +360,10 @@ class AppLockViewModel(
         private const val PIN_COMPLETE_DISPLAY_DELAY_MS = 220L
     }
 }
+
+private fun AppLockRestriction.toastRes(): Int? =
+    when (this) {
+        AppLockRestriction.Phone -> R.string.app_lock_phone_unavailable
+        AppLockRestriction.Settings -> R.string.app_lock_settings_unavailable
+        AppLockRestriction.None -> null
+    }

@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -55,10 +56,8 @@ import com.aicleanerstorage.spaceclean.app.view.duplicates.interaction.duplicate
 internal fun DuplicateFileGroupList(
     groups: List<DuplicateGroupItem>,
     selectedFileKeys: Set<String>,
-    allSelected: Boolean,
     showWarning: Boolean,
     listState: LazyListState,
-    onToggleAll: () -> Unit,
     onOpenGroup: (DuplicateGroupItem) -> Unit,
     onToggleGroupSelection: (DuplicateGroupItem) -> Unit,
     onAcceptWarning: () -> Unit,
@@ -69,34 +68,60 @@ internal fun DuplicateFileGroupList(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = FileManagerListBottomPadding),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item(key = "duplicates-header") {
-            Column {
-                if (showWarning) {
+        if (showWarning) {
+            item(key = "duplicates-warning") {
+                Column {
                     DuplicateWarningCard(onAcceptWarning)
                     Spacer(modifier = Modifier.height(20.dp))
                 }
-                DuplicateSummaryCard(
-                    duplicateFileCount = duplicateFileCount,
-                    allSelected = allSelected,
-                    onToggleAll = onToggleAll,
-                )
             }
         }
-        items(items = rows, key = { row -> row.first().id }) { rowGroups ->
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                rowGroups.forEach { group ->
-                    DuplicateGroupCard(
-                        group = group,
-                        selected = group.files.any { duplicateFileKey(it) in selectedFileKeys },
-                        onOpen = { onOpenGroup(group) },
-                        onToggleSelection = { onToggleGroupSelection(group) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                repeat(2 - rowGroups.size) {
-                    Spacer(modifier = Modifier.weight(1f))
+        item(key = "duplicates-header") {
+            DuplicateSummaryCard(
+                duplicateFileCount = duplicateFileCount,
+                shape =
+                    if (rows.isEmpty()) {
+                        RoundedCornerShape(12.dp)
+                    } else {
+                        RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+                    },
+            )
+        }
+        itemsIndexed(items = rows, key = { _, row -> row.first().id }) { index, rowGroups ->
+            val isLastRow = index == rows.lastIndex
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(
+                            color = Color.White,
+                            shape =
+                                if (isLastRow) {
+                                    RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
+                                } else {
+                                    RectangleShape
+                                },
+                        ).padding(
+                            start = 16.dp,
+                            top = if (index == 0) 0.dp else 16.dp,
+                            end = 16.dp,
+                            bottom = if (isLastRow) 16.dp else 0.dp,
+                        ),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    rowGroups.forEach { group ->
+                        DuplicateGroupCard(
+                            group = group,
+                            selected = group.files.any { duplicateFileKey(it) in selectedFileKeys },
+                            onOpen = { onOpenGroup(group) },
+                            onToggleSelection = { onToggleGroupSelection(group) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    repeat(2 - rowGroups.size) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
                 }
             }
         }
@@ -143,13 +168,12 @@ private fun DuplicateWarningCard(onAccept: () -> Unit) {
 @Composable
 private fun DuplicateSummaryCard(
     duplicateFileCount: Int,
-    allSelected: Boolean,
-    onToggleAll: () -> Unit,
+    shape: RoundedCornerShape,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = Color.White,
-        shape = RoundedCornerShape(12.dp),
+        shape = shape,
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -158,14 +182,6 @@ private fun DuplicateSummaryCard(
             Text(duplicateFileCount.toString(), color = FileManagerNavy, fontSize = 20.sp, fontWeight = FontWeight.Medium)
             Spacer(modifier = Modifier.width(4.dp))
             Text(stringResource(R.string.nav_duplicate_files), color = FileManagerMutedNavy, fontSize = 16.sp)
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                stringResource(if (allSelected) R.string.file_unselect_all else R.string.file_select_all),
-                color = FileManagerPrimaryGreen,
-                fontSize = 16.sp,
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            SelectionCircle(selected = allSelected, modifier = Modifier.clickable { onToggleAll() })
         }
     }
 }
@@ -307,7 +323,7 @@ private fun DuplicateGroupArtwork(
 @Composable
 internal fun DuplicateFileIcon(modifier: Modifier = Modifier) {
     Image(
-        painter = painterResource(id = R.drawable.ic_file_yellow),
+        painter = painterResource(id = R.drawable.ic_file_manager_documents),
         contentDescription = null,
         modifier = modifier,
     )

@@ -2,10 +2,12 @@ package com.aicleanerstorage.spaceclean.data.repository
 
 import android.content.Context
 import androidx.core.content.edit
+import com.aicleanerstorage.spaceclean.data.local.applock.EssentialAppPolicy
 import com.aicleanerstorage.spaceclean.data.local.applock.LockableAppQuery
 import com.aicleanerstorage.spaceclean.data.local.applock.PinCredential
 import com.aicleanerstorage.spaceclean.data.local.preferences.PreferencesDataSource
 import com.aicleanerstorage.spaceclean.domain.model.applock.AppLockAppModel
+import com.aicleanerstorage.spaceclean.domain.model.applock.AppLockRestriction
 import com.aicleanerstorage.spaceclean.domain.port.AppLockRepository
 import com.aicleanerstorage.spaceclean.domain.rule.AppLockPinRule
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +21,7 @@ internal class DefaultAppLockRepository(
 ) : AppLockRepository {
     private val appContext = context.applicationContext
     private val lockableAppQuery = LockableAppQuery(appContext)
+    private val essentialAppPolicy = EssentialAppPolicy(appContext)
 
     private val lockedAppCountFlow = MutableStateFlow(computeLockedAppCount())
 
@@ -52,7 +55,10 @@ internal class DefaultAppLockRepository(
         return true
     }
 
-    override fun lockedPackages(): Set<String> = decodePackages(preferences.getString(KEY_LOCKED_PACKAGES, ""))
+    override fun lockedPackages(): Set<String> =
+        decodePackages(preferences.getString(KEY_LOCKED_PACKAGES, ""))
+            .filterNot(essentialAppPolicy::isRestricted)
+            .toSet()
 
     private fun computeLockedAppCount(): Int = if (isPinSet() && isMonitoringEnabled()) lockedPackages().size else 0
 
@@ -62,7 +68,12 @@ internal class DefaultAppLockRepository(
         packageName: String,
         locked: Boolean,
     ) {
-        if (packageName.isBlank() || packageName == appContext.packageName) return
+        if (packageName.isBlank() ||
+            packageName == appContext.packageName ||
+            essentialAppPolicy.isRestricted(packageName)
+        ) {
+            return
+        }
         val current = lockedPackages().toMutableSet()
         if (locked) current += packageName else current -= packageName
         setLockedPackages(current)
@@ -73,7 +84,11 @@ internal class DefaultAppLockRepository(
             packageNames
                 .asSequence()
                 .map { it.trim() }
-                .filter { it.isNotBlank() && it != appContext.packageName }
+                .filter {
+                    it.isNotBlank() &&
+                        it != appContext.packageName &&
+                        !essentialAppPolicy.isRestricted(it)
+                }
                 .distinct()
                 .joinToString(",")
         preferences.edit(commit = true) { putString(KEY_LOCKED_PACKAGES, encodedPackages) }
@@ -85,7 +100,10 @@ internal class DefaultAppLockRepository(
         return lockableAppQuery
             .loadLaunchableApps()
             .map { app ->
-                app.copy(isLocked = app.packageName in locked)
+                app.copy(
+                    isLocked = app.restriction == AppLockRestriction.None &&
+                        app.packageName in locked,
+                )
             }.sortedWith(
                 compareBy<AppLockAppModel> { it.appName.lowercase() }
                     .thenBy { it.packageName },
@@ -120,6 +138,7 @@ internal class DefaultAppLockRepository(
     private fun isLaunchable(packageName: String): Boolean =
         packageName.isNotBlank() &&
             packageName != appContext.packageName &&
+            !essentialAppPolicy.isRestricted(packageName) &&
             appContext.packageManager.getLaunchIntentForPackage(packageName) != null
 
     private fun decodePackages(value: String): Set<String> =

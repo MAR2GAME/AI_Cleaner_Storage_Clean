@@ -8,23 +8,24 @@ import org.junit.Test
 
 class JunkScanRuleTest {
     @Test
-    fun `normalize keeps duplicate category first and one entry per path`() {
+    fun `normalize excludes duplicates and keeps one entry per path`() {
         val cache = file("cache", "/tmp/a", JunkCategory.CACHE)
         val duplicate = file("duplicate", "/tmp/a", JunkCategory.DUPLICATE)
         val other = file("other", "/tmp/b", JunkCategory.TEMP_FILE)
+        val otherRepeat = file("other-repeat", "/tmp/b", JunkCategory.TEMP_FILE)
 
-        val normalized = JunkScanRule.normalize(listOf(cache, other, duplicate))
+        val normalized = JunkScanRule.normalize(listOf(cache, other, duplicate, otherRepeat))
 
-        assertEquals(listOf(duplicate, other), normalized)
+        assertEquals(listOf(cache, other), normalized)
     }
 
     @Test
-    fun cacheClassificationCannotSelectRetainedDuplicate() {
+    fun `duplicate metadata excludes retained original and duplicate copy`() {
         val retained = file("keep", "/cache/original", JunkCategory.CACHE)
         val duplicate =
             file("copy", "/cache/duplicate", JunkCategory.DUPLICATE)
                 .copy(duplicate = JunkDuplicateMetadataModel(hash = "same", originalPath = retained.path))
-        assertEquals(listOf(duplicate), JunkScanRule.normalize(listOf(retained, duplicate)))
+        assertEquals(emptyList<JunkFileModel>(), JunkScanRule.normalize(listOf(retained, duplicate)))
     }
 
     @Test
@@ -38,11 +39,11 @@ class JunkScanRuleTest {
         val afterOtherScanners = JunkScanRule.normalize(listOf(copy, retained))
 
         assertEquals(afterDuplicates.sumOf { it.sizeBytes }, afterOtherScanners.sumOf { it.sizeBytes })
-        assertEquals(listOf(copy), afterOtherScanners)
+        assertEquals(emptyList<JunkFileModel>(), afterOtherScanners)
     }
 
     @Test
-    fun `retained original counted before duplicates shrinks the running total`() {
+    fun `retained original counted before duplicates is removed once duplicates are scanned`() {
         val retained = file("original", "/tmp/original", JunkCategory.APK).copy(sizeBytes = 20L)
         val copy =
             file("copy", "/tmp/copy", JunkCategory.DUPLICATE)
@@ -52,7 +53,7 @@ class JunkScanRuleTest {
         val afterDuplicates = JunkScanRule.normalize(listOf(retained, copy))
 
         assertEquals(20L, beforeDuplicates.sumOf { it.sizeBytes })
-        assertEquals(10L, afterDuplicates.sumOf { it.sizeBytes })
+        assertEquals(0L, afterDuplicates.sumOf { it.sizeBytes })
     }
 
     private fun file(

@@ -3,6 +3,7 @@ package com.aicleanerstorage.spaceclean.app.view.largefiles.interaction
 import androidx.lifecycle.viewModelScope
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FILE_DELETE_ANIMATION_MIN_MILLIS
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileListIconKind
+import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileListProjection
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileManagerEvent
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileOperationError
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileOperationPhase
@@ -10,7 +11,7 @@ import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileOpe
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FilePageAction
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FilePageState
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.IndexedFileItem
-import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.buildListTabs
+import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.buildFileListProjection
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.openDetailIndex
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.toFileOperationError
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.toUiText
@@ -40,7 +41,8 @@ class LargeFilesManagerViewModel(
 ) : MviViewModel<LargeFilesUiState, FilePageAction, FileManagerEvent>(LargeFilesUiState()) {
     private val operations =
         FileOperations<LargeFilesSnapshot>(viewModelScope, ioDispatcher) {
-            LargeFilesSnapshot(repository.loadLargeFiles().sortedByDescending { it.sizeBytes }.withSelectionIds())
+            val items = repository.loadLargeFiles().sortedByDescending { it.sizeBytes }.withSelectionIds()
+            LargeFilesSnapshot(items, buildFileListProjection(items, FileListIconKind.LargeVideo))
         }
 
     private var exitRequested = false
@@ -113,6 +115,7 @@ class LargeFilesManagerViewModel(
                         page = FilePageState(phase = FileOperationPhase.Scanning),
                         tabs = emptyList(),
                         selectedTabIndex = 0,
+                        listItems = emptyList(),
                     )
                 }
             },
@@ -124,7 +127,8 @@ class LargeFilesManagerViewModel(
                                 phase = if (snapshot.items.isEmpty()) FileOperationPhase.NoResults else FileOperationPhase.Browsing,
                                 items = snapshot.items,
                             ),
-                        tabs = buildListTabs(snapshot.items, FileListIconKind.LargeVideo),
+                        tabs = snapshot.projection.tabs,
+                        listItems = snapshot.projection.items,
                     )
                 }
             },
@@ -204,7 +208,8 @@ class LargeFilesManagerViewModel(
                 setState {
                     it.copy(
                         page = it.page.afterDelete(outcome, snapshot.items),
-                        tabs = buildListTabs(snapshot.items, FileListIconKind.LargeVideo),
+                        tabs = snapshot.projection.tabs,
+                        listItems = snapshot.projection.items,
                     )
                 }
             },
@@ -238,5 +243,6 @@ class LargeFilesManagerViewModel(
 
     private data class LargeFilesSnapshot(
         val items: List<IndexedFileItem>,
+        val projection: FileListProjection,
     )
 }

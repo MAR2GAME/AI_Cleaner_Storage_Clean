@@ -15,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicleanerstorage.spaceclean.app.integration.Mar2Analytics
 import com.aicleanerstorage.spaceclean.app.view.home.interaction.HomeAction
 import com.aicleanerstorage.spaceclean.app.view.home.interaction.HomeEvent
 import com.aicleanerstorage.spaceclean.app.view.home.interaction.HomeViewModel
@@ -73,7 +74,9 @@ fun HomeRoute(
         when (effect) {
             HomeEvent.ExitApp -> context.findActivity()?.finish()
             HomeEvent.RateApp -> openGooglePlayRatePage(context)
+            is HomeEvent.TrackRatePopup -> Mar2Analytics.trackRatePopup(effect.ifOk)
             is HomeEvent.Navigate -> {
+                Mar2Analytics.trackCoreFeatureClicked(effect.destination)
                 navigator.navigate(effect.destination)
             }
         }

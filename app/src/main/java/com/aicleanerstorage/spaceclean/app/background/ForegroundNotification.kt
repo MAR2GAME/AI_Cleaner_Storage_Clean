@@ -1,5 +1,6 @@
 package com.aicleanerstorage.spaceclean.app.background
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -20,23 +21,42 @@ internal class ForegroundNotification(
     private val service: Service,
 ) {
     private var channelReady = false
+    private var foregroundStarted = false
 
-    fun show() {
+    fun start(): Boolean {
+        if (foregroundStarted) return true
         ensureChannel()
         val notification = build()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            service.startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
-            )
-        } else {
-            service.startForeground(NOTIFICATION_ID, notification)
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                service.startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+                )
+            } else {
+                service.startForeground(NOTIFICATION_ID, notification)
+            }
+            foregroundStarted = true
+            true
+        } catch (_: ForegroundServiceStartNotAllowedException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        } catch (_: IllegalArgumentException) {
+            false
         }
+    }
+
+    fun restore() {
+        if (!foregroundStarted) return
+        val manager = service.getSystemService(NotificationManager::class.java)
+        runCatching { manager.notify(NOTIFICATION_ID, build()) }
     }
 
     fun stop() {
         service.stopForeground(Service.STOP_FOREGROUND_REMOVE)
+        foregroundStarted = false
     }
 
     private fun ensureChannel() {

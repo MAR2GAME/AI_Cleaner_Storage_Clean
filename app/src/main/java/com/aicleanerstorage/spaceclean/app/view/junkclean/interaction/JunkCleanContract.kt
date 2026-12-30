@@ -135,9 +135,18 @@ internal data class JunkScanCompleted(
     val result: JunkScanResultModel,
 ) : JunkCleanUpdate
 
-internal data class JunkPreviewLoaded(
+internal data class JunkPreviewState(
     val result: JunkScanResultModel,
-) : JunkCleanUpdate
+    val groups: List<CategoryCleanGroup>,
+    val checkedEmptyCategories: Set<JunkCategory>,
+    val selectedSummary: SelectionSummary,
+)
+
+internal data class JunkPreviewLoaded(
+    val preview: JunkPreviewState,
+) : JunkCleanUpdate {
+    constructor(result: JunkScanResultModel) : this(JunkCleanReducer.buildPreview(result))
+}
 
 internal data object JunkPreviewLoadFailed : JunkCleanUpdate
 
@@ -168,10 +177,15 @@ internal data object JunkResultAnimationCompleted : JunkCleanUpdate
 internal data object JunkActiveOperationCancelled : JunkCleanUpdate
 
 internal data class JunkCleaningStopped(
-    val remaining: JunkScanResultModel,
-    val selected: Set<JunkFileModel>,
+    val preview: JunkPreviewState,
     val summary: CleanupSummaryModel,
-) : JunkCleanUpdate
+) : JunkCleanUpdate {
+    constructor(
+        remaining: JunkScanResultModel,
+        selected: Set<JunkFileModel>,
+        summary: CleanupSummaryModel,
+    ) : this(JunkCleanReducer.buildPreview(remaining, selected), summary)
+}
 
 internal data class JunkStopDialogShown(
     val phase: JunkCleanPhase,

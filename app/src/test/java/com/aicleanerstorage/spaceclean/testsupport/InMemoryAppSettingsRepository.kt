@@ -11,6 +11,7 @@ internal class InMemoryAppSettingsRepository(
     private var exitPromptShown = false
     private var onboardingCompleted = false
     private var duplicateWarningAccepted = false
+    private var cleanupCompleted = false
 
     override fun readTemperatureUnit() = temperatureUnit
 
@@ -44,6 +45,13 @@ internal class InMemoryAppSettingsRepository(
 
     override fun markOnboardingScanCompleted(): Result<Unit> {
         onboardingCompleted = true
+        return Result.success(Unit)
+    }
+
+    override fun hasCompletedCleanup() = cleanupCompleted
+
+    override fun markCleanupCompleted(): Result<Unit> {
+        cleanupCompleted = true
         return Result.success(Unit)
     }
 

@@ -3,7 +3,6 @@ package com.aicleanerstorage.spaceclean.app.view.common.files.ui.part
 import androidx.compose.runtime.Composable
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.FileManagerPermissionState
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.DeleteConfirmDialog
-import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.NoResultsDialog
 import com.aicleanerstorage.spaceclean.base.designsystem.component.popups.StopScanDialog
 
 @Composable
@@ -40,16 +39,5 @@ fun FileManagerDeleteConfirmDialog(
                 }
             },
         )
-    }
-}
-
-@Composable
-fun FileManagerNoResultsDialog(
-    visible: Boolean,
-    permissionGranted: Boolean,
-    onBack: () -> Unit,
-) {
-    if (permissionGranted && visible) {
-        NoResultsDialog(onBack = onBack)
     }
 }

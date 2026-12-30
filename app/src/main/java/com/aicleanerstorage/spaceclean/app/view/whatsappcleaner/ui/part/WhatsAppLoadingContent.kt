@@ -11,7 +11,7 @@ import com.aicleanerstorage.spaceclean.app.view.common.ToolboxScanningContent
 @Composable
 internal fun WhatsAppLoadingContent() {
     ToolboxScanningContent(
-        centerIconRes = R.drawable.ic_scan_whatsapp_cleanner,
+        centerIconRes = R.drawable.ic_toolbox_whatsapp_cleaner,
         captionText = stringResource(R.string.scanning_whatsapp_files),
         modifier = Modifier.fillMaxSize(),
         centerIconSize = WhatsAppScanCenterIconSize,

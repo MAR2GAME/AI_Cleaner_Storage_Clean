@@ -267,6 +267,8 @@
     <string name="file_scanning_screenshots">正在扫描截图...</string>
     <string name="file_scanning_videos">正在扫描视频...</string>
     <string name="file_scanning_audios">正在扫描音频...</string>
+    <string name="file_play_video">播放视频</string>
+    <string name="file_video_playback_error">无法播放此视频，请点击播放重试。</string>
     <string name="file_scanning_similar_photos">正在扫描相似照片...</string>
     <string name="file_scanning_photo_privacy">正在扫描照片隐私...</string>
     <string name="file_scanning_large_files">正在扫描大文件...</string>
@@ -350,7 +352,7 @@
     <string name="onboarding_get_started">开始使用</string>
     <string name="onboarding_checking_device_info">正在检查设备\n信息...</string>
     <string name="onboarding_device_info_disclaimer">显示的设备信息基于系统提供的数据，可能与官方规格有所不同。例如，由于系统预留空间或硬件配置差异，存储容量或内存可能会略有不同。</string>
-    <string name="splash_accept_prefix">继续即表示你接受我们的</string>
+    <string name="splash_accept_prefix">继续即表示你接受我们的 </string>
 
     <!-- Toolbox -->
     <string name="app_usage">应用使用详情</string>
@@ -493,6 +495,9 @@
     <string name="lock_all_apps">锁定所有应用</string>
     <string name="locked_apps">已锁定应用</string>
     <string name="my_apps">我的应用</string>
+    <string name="unlocked_apps">未锁定应用</string>
+    <string name="app_lock_phone_unavailable">Phone cannot be locked to keep essential functions available.</string>
+    <string name="app_lock_settings_unavailable">Settings cannot be locked to keep essential functions available.</string>
     <string name="search_app">搜索应用</string>
     <string name="please_enter_app_name">请输入应用名称</string>
     <string name="turn_on_auto_lock">开启自动锁定</string>
@@ -563,4 +568,9 @@
     <string name="permission_media_location_desc">为了找出包含位置信息的照片，请授予照片位置权限。</string>
     <string name="duplicates_skipped">已跳过 %1$d 个文件。文件可能已变化，或无法核验或删除副本。</string>
     <string name="duplicates_pending_verification">待核验 · %1$s</string>
+    <string name="common_notification_action_1">@string/junk_removal</string>
+    <string name="common_notification_action_2">@string/home_tab_file_manager</string>
+    <string name="common_notification_action_3">@string/home_tab_toolbox</string>
+    <string name="common_notification_action_4">@string/nav_battery_info</string>
+    <string name="settings_version">版本</string>
 </resources>

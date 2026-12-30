@@ -1,18 +1,32 @@
 package com.aicleanerstorage.spaceclean.app.root
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.toRoute
 import com.aicleanerstorage.spaceclean.BuildConfig
+import com.aicleanerstorage.spaceclean.app.integration.Mar2AdGateway
+import com.aicleanerstorage.spaceclean.app.integration.Mar2Navigator
+import com.aicleanerstorage.spaceclean.app.integration.NotificationRouteCoordinator
+import com.aicleanerstorage.spaceclean.app.integration.NotificationRoutePhase
 import com.aicleanerstorage.spaceclean.app.view.applock.interaction.AppLockViewModel
 import com.aicleanerstorage.spaceclean.app.view.applock.ui.AppLockRoute
 import com.aicleanerstorage.spaceclean.app.view.appusage.interaction.AppUsageViewModel
@@ -45,7 +59,6 @@ import com.aicleanerstorage.spaceclean.app.view.whatsappcleaner.ui.WhatsAppClean
 import com.aicleanerstorage.spaceclean.base.navigation.AppDestination
 import com.aicleanerstorage.spaceclean.base.navigation.MAIN_TAB_REQUEST
 import com.aicleanerstorage.spaceclean.base.navigation.MainTabRequest
-import com.aicleanerstorage.spaceclean.base.navigation.NavControllerAppNavigator
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -53,8 +66,81 @@ internal fun AppNavHost(
     navController: NavHostController,
     splashPaused: Boolean,
     notificationPermissionUiActive: Boolean,
+    splashNotificationPermissionReleased: Boolean,
+    notificationRoutes: NotificationRouteCoordinator,
 ) {
-    val navigator = remember(navController) { NavControllerAppNavigator(navController) }
+    val activity = LocalContext.current.findActivity()
+    val navigator = remember(navController, activity) { Mar2Navigator(navController, activity) }
+    val pendingNotification by notificationRoutes.pending.collectAsStateWithLifecycle()
+    val currentEntry by navController.currentBackStackEntryAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val hostLifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
+    val entryLifecycleState by
+        (currentEntry?.lifecycle ?: lifecycleOwner.lifecycle).currentStateAsState()
+    var inFlightForegroundAdId by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(
+        pendingNotification,
+        currentEntry,
+        entryLifecycleState,
+        hostLifecycleState,
+        notificationPermissionUiActive,
+    ) {
+        val pending = pendingNotification ?: return@LaunchedEffect
+        val destination = currentEntry?.destination ?: return@LaunchedEffect
+        val action = pending.action
+        if (destination.hasRoute<AppDestination.Splash>() ||
+            destination.hasRoute<AppDestination.OnboardingScan>()
+        ) {
+            return@LaunchedEffect
+        }
+        // Starting AdActivity while the host is still transitioning (Splash -> Main) or while a
+        // permission/system dialog is on top pauses the ad request before it commits; the SDK then
+        // closes the loading page immediately. Wait until the real destination is RESUMED.
+        if (notificationPermissionUiActive ||
+            entryLifecycleState != Lifecycle.State.RESUMED ||
+            hostLifecycleState != Lifecycle.State.RESUMED
+        ) {
+            return@LaunchedEffect
+        }
+        val continueNavigation: () -> Unit = navigation@{
+            if (!notificationRoutes.beginNavigation(action.id)) return@navigation
+            runCatching { navigator.resetToRootForNotification(action.destination) }
+                .onSuccess { notificationRoutes.consume(action.id) }
+            Unit
+        }
+        when (pending.phase) {
+            NotificationRoutePhase.WAITING_FOREGROUND_AD -> {
+                if (activity == null) {
+                    notificationRoutes.skipForegroundAd(action.id)
+                    continueNavigation()
+                    return@LaunchedEffect
+                }
+                if (!notificationRoutes.beginForegroundAd(action.id)) return@LaunchedEffect
+                inFlightForegroundAdId = action.id
+                Mar2AdGateway.showForegroundAd(
+                    activity = activity,
+                    currentRoute = destination.route.orEmpty(),
+                    onContinue = {
+                        if (inFlightForegroundAdId == action.id) {
+                            inFlightForegroundAdId = null
+                            notificationRoutes.foregroundAdFinished(action.id)
+                            continueNavigation()
+                        }
+                    },
+                )
+            }
+
+            NotificationRoutePhase.SHOWING_FOREGROUND_AD -> {
+                if (inFlightForegroundAdId == action.id) return@LaunchedEffect
+                notificationRoutes.foregroundAdFinished(action.id)
+                continueNavigation()
+            }
+
+            NotificationRoutePhase.PENDING_NAVIGATION -> continueNavigation()
+            NotificationRoutePhase.NAVIGATING -> Unit
+        }
+    }
 
     NavHost(
         navController = navController,
@@ -94,6 +180,7 @@ internal fun AppNavHost(
             SplashRoute(
                 navigator = navigator,
                 splashPaused = splashPaused,
+                notificationPermissionReleased = splashNotificationPermissionReleased,
             )
         }
 
@@ -207,7 +294,10 @@ internal fun AppNavHost(
         }
 
         // ---- FileManager ----
-        fileManagerRoutes(navController, navigator)
+        fileManagerRoutes(
+            navController = navController,
+            navigator = navigator,
+        )
 
         // ---- Settings ----
         composable<AppDestination.Settings> {
@@ -226,3 +316,10 @@ internal fun AppNavHost(
         }
     }
 }
+
+private tailrec fun Context.findActivity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }

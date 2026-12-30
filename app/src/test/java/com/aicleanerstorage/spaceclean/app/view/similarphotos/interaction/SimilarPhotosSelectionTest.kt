@@ -1,4 +1,4 @@
-﻿package com.aicleanerstorage.spaceclean.app.view.similarphotos.interaction
+package com.aicleanerstorage.spaceclean.app.view.similarphotos.interaction
 
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileOperationPhase
 import com.aicleanerstorage.spaceclean.app.view.similarphotos.interaction.SimilarPhotosAction
@@ -17,6 +17,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -93,6 +94,20 @@ class SimilarPhotosSelectionTest {
         assertTrue(state.bulkSelectableIds.isEmpty())
         assertFalse(state.allSelected)
     }
+
+    @Test
+    fun `prebuilt projection survives selection changes`() =
+        runTest {
+            val viewModel = viewModel()
+
+            viewModel.dispatch(SimilarPhotosAction.RefreshRequested)
+            advanceUntilIdle()
+
+            val projection = viewModel.state.value.displayItems
+            viewModel.dispatch(SimilarPhotosAction.SelectionToggled(projection.first().id))
+
+            assertSame(projection, viewModel.state.value.displayItems)
+        }
 
     @Test
     fun `delete failure keeps browsing state and reports an error`() =

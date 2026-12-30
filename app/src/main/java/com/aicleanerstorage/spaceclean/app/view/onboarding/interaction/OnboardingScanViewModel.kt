@@ -2,6 +2,7 @@ package com.aicleanerstorage.spaceclean.app.view.onboarding.interaction
 
 import androidx.lifecycle.viewModelScope
 import com.aicleanerstorage.spaceclean.base.mvi.MviViewModel
+import com.aicleanerstorage.spaceclean.base.navigation.AppDestination
 import com.aicleanerstorage.spaceclean.domain.port.AppSettingsRepository
 import com.aicleanerstorage.spaceclean.domain.port.DeviceInfoRepository
 import kotlinx.coroutines.delay
@@ -22,7 +23,8 @@ class OnboardingScanViewModel(
         when (action) {
             OnboardingAction.Entered -> startScanProgress()
             OnboardingAction.RefreshRequested -> refresh()
-            OnboardingAction.GetStartedClicked -> completeOnboarding()
+            OnboardingAction.GetStartedClicked -> completeOnboarding(skipped = false)
+            OnboardingAction.SkipClicked -> completeOnboarding(skipped = true)
             is OnboardingLoaded, is OnboardingProgressUpdated -> setState { OnboardingReducer.reduce(it, action) }
         }
     }
@@ -61,11 +63,16 @@ class OnboardingScanViewModel(
         }
     }
 
-    private fun completeOnboarding() {
+    private fun completeOnboarding(skipped: Boolean) {
         if (completionSubmitted || !currentState.complete) return
         completionSubmitted = true
         settingsRepository.markOnboardingScanCompleted()
-        sendEvent(OnboardingEvent.FinishOnboarding)
+        sendEvent(
+            OnboardingEvent.FinishOnboarding(
+                destination = AppDestination.Main(),
+                skipped = skipped,
+            ),
+        )
     }
 }
 

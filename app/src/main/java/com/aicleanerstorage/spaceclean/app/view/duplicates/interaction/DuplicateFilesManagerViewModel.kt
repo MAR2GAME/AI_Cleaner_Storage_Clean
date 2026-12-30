@@ -226,6 +226,7 @@ class DuplicateFilesManagerViewModel(
                         phase = if (outcome.isComplete) FileOperationPhase.CompleteAnimation else loaded.phase,
                         skippedDeleteCount = outcome.skippedCount,
                         groups = loaded.groups,
+                        allDeleteFileKeys = loaded.allDeleteFileKeys,
                         selectedGroupId = null,
                         selectedFileKeys = emptySet(),
                         pendingDeleteFileKeys = null,

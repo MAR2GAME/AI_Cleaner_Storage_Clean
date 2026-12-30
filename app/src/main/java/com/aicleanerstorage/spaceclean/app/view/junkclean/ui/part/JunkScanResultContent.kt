@@ -1,4 +1,4 @@
-﻿package com.aicleanerstorage.spaceclean.app.view.junkclean.ui.part
+package com.aicleanerstorage.spaceclean.app.view.junkclean.ui.part
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
@@ -9,8 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,9 +18,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -43,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aicleanerstorage.spaceclean.R
@@ -54,7 +54,6 @@ import com.aicleanerstorage.spaceclean.base.util.FormatUtil
 import com.aicleanerstorage.spaceclean.domain.model.junk.JunkCategory
 
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
 internal fun JunkScanResultContent(
     groups: List<CategoryCleanGroup>,
     checkedEmptyCategories: Set<JunkCategory>,
@@ -66,63 +65,337 @@ internal fun JunkScanResultContent(
 ) {
     val rows = displayGroups(groups)
     var expandedIndex by remember { mutableStateOf(-1) }
-
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState(), enabled = interactionsEnabled)
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp),
-    ) {
-        Spacer(modifier = Modifier.height(121.dp))
-        stoppedSummary?.let { Text(it) }
-        SummaryCard(totalSize = selectedSummary.checkedSize)
-        if (groups.any { it.category != JunkCategory.CACHE && it.items.isNotEmpty() }) {
-            Text(stringResource(R.string.junk_review_hint))
-        }
-        Spacer(modifier = Modifier.height(24.dp))
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = ResultCardBg,
-            shape = RoundedCornerShape(12.dp),
+    val interactions =
+        JunkResultInteractions(
+            interactionsEnabled = interactionsEnabled,
+            checkedEmptyCategories = checkedEmptyCategories,
+            onToggleExpanded = { index ->
+                expandedIndex = if (expandedIndex == index) -1 else index
+            },
+            onToggleCategorySelection = onToggleCategorySelection,
+            onToggleItem = onToggleItem,
+        )
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val columns = junkResultColumns(maxWidth)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding =
+                PaddingValues(
+                    start = ResultPageHorizontalPadding,
+                    end = ResultPageHorizontalPadding,
+                    bottom = 24.dp,
+                ),
         ) {
-            Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 16.dp)) {
-                rows.forEachIndexed { rowIndex, row ->
-                    val items = row.group.items
-                    CategoryGroupSection(
-                        row = row,
-                        interactionsEnabled = interactionsEnabled,
-                        checked =
-                            row.group.items
-                                .takeIf { it.isNotEmpty() }
-                                ?.all { it.isChecked }
-                                ?: (row.group.category in checkedEmptyCategories),
-                        expanded = expandedIndex == rowIndex && items.isNotEmpty(),
-                        onToggleExpanded = {
-                            expandedIndex = if (expandedIndex == rowIndex) -1 else rowIndex
-                        },
-                        onToggleCategorySelection = {
-                            onToggleCategorySelection(row.categories)
-                        },
-                        onToggleItem = onToggleItem,
-                    )
-                    if (rowIndex < rows.lastIndex) {
-                        Spacer(modifier = Modifier.height(20.dp))
-                        Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(1.dp)
-                                    .background(ResultDivider),
-                        )
-                        Spacer(modifier = Modifier.height(20.dp))
-                    }
-                }
-            }
+            junkResultTopItems(groups, stoppedSummary, selectedSummary)
+            junkResultCategoryItems(rows, expandedIndex, columns, interactions)
         }
     }
 }
+
+private data class JunkResultInteractions(
+    val interactionsEnabled: Boolean,
+    val checkedEmptyCategories: Set<JunkCategory>,
+    val onToggleExpanded: (Int) -> Unit,
+    val onToggleCategorySelection: (List<JunkCategory>) -> Unit,
+    val onToggleItem: (CleanItem) -> Unit,
+)
+
+private data class JunkResultCategoryLayout(
+    val rowIndex: Int,
+    val lastIndex: Int,
+    val expandedIndex: Int,
+    val columns: Int,
+)
+
+private data class JunkCategoryActions(
+    val onToggleExpanded: () -> Unit,
+    val onToggleCategorySelection: () -> Unit,
+)
+
+private fun LazyListScope.junkResultTopItems(
+    groups: List<CategoryCleanGroup>,
+    stoppedSummary: String?,
+    selectedSummary: SelectionSummary,
+) {
+    item(key = "junk-top-spacer") { Spacer(modifier = Modifier.height(121.dp)) }
+    if (stoppedSummary != null) {
+        item(key = "junk-stopped-summary") { Text(text = stoppedSummary) }
+    }
+    item(key = "junk-summary") { SummaryCard(totalSize = selectedSummary.checkedSize) }
+    if (groups.any { it.category != JunkCategory.CACHE && it.items.isNotEmpty() }) {
+        item(key = "junk-review-hint") { Text(text = stringResource(R.string.junk_review_hint)) }
+    }
+    item(key = "junk-bottom-space") { Spacer(modifier = Modifier.height(24.dp)) }
+}
+
+private fun LazyListScope.junkResultCategoryItems(
+    rows: List<ResultDisplayRow>,
+    expandedIndex: Int,
+    columns: Int,
+    interactions: JunkResultInteractions,
+) {
+    rows.forEachIndexed { rowIndex, row ->
+        junkResultCategory(
+            row = row,
+            layout = JunkResultCategoryLayout(rowIndex, rows.lastIndex, expandedIndex, columns),
+            interactions = interactions,
+        )
+    }
+}
+
+private fun LazyListScope.junkResultCategory(
+    row: ResultDisplayRow,
+    layout: JunkResultCategoryLayout,
+    interactions: JunkResultInteractions,
+) {
+    val isExpanded = layout.expandedIndex == layout.rowIndex && row.group.items.isNotEmpty()
+    junkResultCategoryHeader(row, layout, interactions, isExpanded)
+    if (isExpanded) {
+        junkResultExpandedRows(row, layout, interactions)
+    }
+    if (layout.rowIndex != layout.lastIndex) {
+        item(key = "junk-divider-${row.group.category.name}") { JunkResultDivider() }
+    }
+}
+
+private fun LazyListScope.junkResultCategoryHeader(
+    row: ResultDisplayRow,
+    layout: JunkResultCategoryLayout,
+    interactions: JunkResultInteractions,
+    isExpanded: Boolean,
+) {
+    val isLastCategory = layout.rowIndex == layout.lastIndex
+    val actions =
+        JunkCategoryActions(
+            onToggleExpanded = { interactions.onToggleExpanded(layout.rowIndex) },
+            onToggleCategorySelection = { interactions.onToggleCategorySelection(row.categories) },
+        )
+    item(key = "junk-category-${row.group.category.name}") {
+        val files = row.group.items
+        val checked =
+            files
+                .takeIf { it.isNotEmpty() }
+                ?.all { it.isChecked }
+                ?: (row.group.category in interactions.checkedEmptyCategories)
+        Box(
+            modifier =
+                Modifier.junkResultCardSegment(
+                    topRounded = layout.rowIndex == 0,
+                    bottomRounded = isLastCategory && !isExpanded,
+                    topPadding = if (layout.rowIndex == 0) 16.dp else 0.dp,
+                    bottomPadding = if (isLastCategory && !isExpanded) 16.dp else 0.dp,
+                ),
+        ) {
+            JunkCategoryHeader(
+                row = row,
+                checked = checked,
+                expanded = isExpanded,
+                interactionsEnabled = interactions.interactionsEnabled,
+                actions = actions,
+            )
+        }
+    }
+}
+
+private fun LazyListScope.junkResultExpandedRows(
+    row: ResultDisplayRow,
+    layout: JunkResultCategoryLayout,
+    interactions: JunkResultInteractions,
+) {
+    val files = row.group.items
+    val rowCount = (files.size + layout.columns - 1) / layout.columns
+    val isLastCategory = layout.rowIndex == layout.lastIndex
+    items(
+        count = rowCount,
+        key = { chunkIndex ->
+            val first = files[chunkIndex * layout.columns]
+            "junk-row-${row.group.category.name}-${first.file.id}"
+        },
+        contentType = { "junk-row" },
+    ) { chunkIndex ->
+        val start = chunkIndex * layout.columns
+        val end = minOf(start + layout.columns, files.size)
+        val isLastRow = chunkIndex == rowCount - 1
+        Box(
+            modifier =
+                Modifier.junkResultCardSegment(
+                    topRounded = false,
+                    bottomRounded = isLastCategory && isLastRow,
+                    topPadding = if (chunkIndex == 0) 12.dp else 10.dp,
+                    bottomPadding = if (isLastCategory && isLastRow) 16.dp else 0.dp,
+                ),
+        ) {
+            JunkCategoryItemsRow(
+                items = files.subList(start, end),
+                enabled = interactions.interactionsEnabled,
+                onToggleItem = interactions.onToggleItem,
+            )
+        }
+    }
+}
+
+private fun Modifier.junkResultCardSegment(
+    topRounded: Boolean,
+    bottomRounded: Boolean,
+    topPadding: Dp,
+    bottomPadding: Dp,
+): Modifier =
+    fillMaxWidth()
+        .clip(
+            RoundedCornerShape(
+                topStart = if (topRounded) ResultCardCorner else 0.dp,
+                topEnd = if (topRounded) ResultCardCorner else 0.dp,
+                bottomStart = if (bottomRounded) ResultCardCorner else 0.dp,
+                bottomEnd = if (bottomRounded) ResultCardCorner else 0.dp,
+            ),
+        ).background(ResultCardBg)
+        .padding(
+            start = ResultCardHorizontalPadding,
+            end = ResultCardHorizontalPadding,
+            top = topPadding,
+            bottom = bottomPadding,
+        )
+
+private fun junkResultColumns(maxWidth: Dp): Int {
+    val cardArea = maxWidth - ResultPageHorizontalPadding * 2 - ResultCardHorizontalPadding * 2
+    return ((cardArea + ResultItemSpacing) / (ResultItemWidth + ResultItemSpacing))
+        .toInt()
+        .coerceAtLeast(1)
+}
+
+@Composable
+private fun JunkCategoryHeader(
+    row: ResultDisplayRow,
+    checked: Boolean,
+    expanded: Boolean,
+    interactionsEnabled: Boolean,
+    actions: JunkCategoryActions,
+) {
+    val group = row.group
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .clickable(enabled = interactionsEnabled && group.items.isNotEmpty()) {
+                        actions.onToggleExpanded()
+                    },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(row.titleRes),
+                color = ResultNavy,
+                fontSize = 18.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = null,
+                tint = ResultNavy,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        JunkCategorySelection(
+            group = group,
+            checked = checked,
+            enabled = interactionsEnabled,
+            onClick = actions.onToggleCategorySelection,
+        )
+    }
+}
+
+@Composable
+private fun JunkCategorySelection(
+    group: CategoryCleanGroup,
+    checked: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.width(156.dp),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = group.formattedTotalSize,
+            color = ResultNavy,
+            fontSize = 18.sp,
+            lineHeight = 24.sp,
+            fontWeight = FontWeight.Normal,
+            maxLines = 1,
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        CleanXSelectionCircle(
+            selected = checked,
+            modifier =
+                Modifier
+                    .size(24.dp)
+                    .clickable(enabled = enabled, onClick = onClick),
+        )
+    }
+}
+
+@Composable
+private fun JunkCategoryItemsRow(
+    items: List<CleanItem>,
+    enabled: Boolean,
+    onToggleItem: (CleanItem) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(ResultItemSpacing),
+    ) {
+        items.forEach { item ->
+            JunkItemCard(
+                item = item,
+                enabled = enabled,
+                modifier = Modifier.width(ResultItemWidth),
+                onClick = { onToggleItem(item) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun JunkResultDivider() {
+    Box(
+        modifier =
+            Modifier.junkResultCardSegment(
+                topRounded = false,
+                bottomRounded = false,
+                topPadding = 20.dp,
+                bottomPadding = 20.dp,
+            ),
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(ResultDivider),
+        )
+    }
+}
+
+private val ResultCardCorner = 12.dp
+
+private val ResultCardHorizontalPadding = 10.dp
+
+private val ResultPageHorizontalPadding = 16.dp
+
+private val ResultItemWidth = 55.dp
+
+private val ResultItemSpacing = 16.dp
 
 private val ResultCardBg = Color.White
 
@@ -153,7 +426,7 @@ private fun SummaryCard(totalSize: Long) {
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.SummaryIllustration(illustrationSize: androidx.compose.ui.unit.Dp) {
+private fun androidx.compose.foundation.layout.BoxScope.SummaryIllustration(illustrationSize: Dp) {
     Image(
         painter = painterResource(id = R.drawable.junk_result_bucket_figma),
         contentDescription = null,
@@ -169,7 +442,7 @@ private fun androidx.compose.foundation.layout.BoxScope.SummaryIllustration(illu
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.SummaryTextRow(
     totalSize: Long,
-    illustrationSize: androidx.compose.ui.unit.Dp,
+    illustrationSize: Dp,
 ) {
     Row(
         modifier =
@@ -207,96 +480,6 @@ private fun androidx.compose.foundation.layout.BoxScope.SummaryTextRow(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-    }
-}
-
-@Composable
-@OptIn(ExperimentalLayoutApi::class)
-private fun CategoryGroupSection(
-    row: ResultDisplayRow,
-    interactionsEnabled: Boolean,
-    checked: Boolean,
-    expanded: Boolean,
-    onToggleExpanded: () -> Unit,
-    onToggleCategorySelection: () -> Unit,
-    onToggleItem: (CleanItem) -> Unit,
-) {
-    val group = row.group
-    val items = group.items
-
-    Column {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .clickable(enabled = interactionsEnabled && items.isNotEmpty()) { onToggleExpanded() },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(row.titleRes),
-                    color = ResultNavy,
-                    fontSize = 18.sp,
-                    lineHeight = 24.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Icon(
-                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = null,
-                    tint = ResultNavy,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-            Row(
-                modifier = Modifier.width(156.dp),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = group.formattedTotalSize,
-                    color = ResultNavy,
-                    fontSize = 18.sp,
-                    lineHeight = 24.sp,
-                    fontWeight = FontWeight.Normal,
-                    maxLines = 1,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                CleanXSelectionCircle(
-                    selected = checked,
-                    modifier =
-                        Modifier
-                            .size(24.dp)
-                            .clickable(enabled = interactionsEnabled) { onToggleCategorySelection() },
-                )
-            }
-        }
-
-        if (expanded && items.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(12.dp))
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items.forEach { item ->
-                    JunkItemCard(
-                        item = item,
-                        enabled = interactionsEnabled,
-                        modifier = Modifier.width(55.dp),
-                        onClick = { onToggleItem(item) },
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -371,7 +554,7 @@ private fun JunkItemCard(
 @Composable
 private fun JunkItemIcon() {
     Image(
-        painter = painterResource(R.drawable.ic_junk_result_file),
+        painter = painterResource(id = R.drawable.ic_junk_result_file),
         contentDescription = null,
         modifier = Modifier.size(24.dp),
     )
@@ -407,7 +590,6 @@ private fun displayGroups(groups: List<CategoryCleanGroup>): List<ResultDisplayR
         row(R.string.junk_group_system_cache, JunkCategory.CACHE),
         row(R.string.category_temp, JunkCategory.TEMP_FILE),
         row(R.string.junk_group_residual_junks, JunkCategory.RESIDUAL),
-        row(R.string.nav_duplicate_files, JunkCategory.DUPLICATE),
         row(R.string.junk_group_obsolete_apks, JunkCategory.APK),
         row(R.string.junk_group_other_junk_files, JunkCategory.LARGE_FILE),
     )

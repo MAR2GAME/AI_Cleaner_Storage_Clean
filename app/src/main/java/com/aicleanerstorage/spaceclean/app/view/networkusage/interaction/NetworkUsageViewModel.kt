@@ -6,6 +6,7 @@ import com.aicleanerstorage.spaceclean.base.mvi.MviViewModel
 import com.aicleanerstorage.spaceclean.base.mvi.UiText
 import com.aicleanerstorage.spaceclean.base.util.CoroutineUtil.runSuspendCatching
 import com.aicleanerstorage.spaceclean.domain.model.network.NetworkUsageAppModel
+import com.aicleanerstorage.spaceclean.domain.model.network.NetworkUsageResultModel
 import com.aicleanerstorage.spaceclean.domain.port.NetworkRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -16,13 +17,11 @@ import kotlinx.coroutines.launch
 class NetworkUsageViewModel(
     private val repository: NetworkRepository,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-) : MviViewModel<NetworkUsageUiState, NetworkUsageAction, NetworkUsageEvent>(
-        NetworkUsageUiState(
-            hasAccess = repository.hasNetworkUsageAccess(),
-        ),
-    ) {
+) : MviViewModel<NetworkUsageUiState, NetworkUsageAction, NetworkUsageEvent>(NetworkUsageUiState()) {
     private var scanDelayFinished = false
     private var scanJob: Job? = null
+
+    @Volatile
     private var permissionRequestAttempted = false
 
     init {
@@ -69,24 +68,27 @@ class NetworkUsageViewModel(
     }
 
     private fun refreshUsage(startScan: Boolean) {
-        val hasAccess = repository.hasNetworkUsageAccess()
-        setState {
-            it.copy(
-                hasAccess = hasAccess,
-                usage = if (hasAccess) it.usage else null,
-                isLoading = hasAccess,
-                error = null,
-                isScanning = hasAccess && (startScan || it.isScanning),
-                showStopDialog = false,
-                permissionRequestPending = !hasAccess && !permissionRequestAttempted,
-            )
+        viewModelScope.launch(ioDispatcher) {
+            val hasAccess = repository.hasNetworkUsageAccess()
+            setState { state ->
+                state.copy(
+                    hasAccess = hasAccess,
+                    usage = if (hasAccess) state.usage else null,
+                    displayItemsByTab = if (hasAccess) state.displayItemsByTab else emptyMap(),
+                    isLoading = hasAccess,
+                    error = null,
+                    isScanning = hasAccess && (startScan || state.isScanning),
+                    showStopDialog = false,
+                    permissionRequestPending = !hasAccess && !permissionRequestAttempted,
+                )
+            }
+            if (!hasAccess) {
+                scanJob?.cancel()
+                return@launch
+            }
+            if (startScan) startScanDelay()
+            loadUsage()
         }
-        if (!hasAccess) {
-            scanJob?.cancel()
-            return
-        }
-        if (startScan) startScanDelay()
-        loadUsage()
     }
 
     private fun loadUsage() {
@@ -94,19 +96,30 @@ class NetworkUsageViewModel(
             runSuspendCatching {
                 repository.readNetworkUsage()
             }.onSuccess { usage ->
-                setState {
-                    it.copy(
-                        hasAccess = !usage.needsUsageAccess,
-                        usage = if (usage.needsUsageAccess) null else usage,
+                val hasAccess = !usage.needsUsageAccess
+                val displayItemsByTab =
+                    if (hasAccess) {
+                        buildDisplayItemsByTab(usage)
+                    } else {
+                        emptyMap()
+                    }
+                setState { state ->
+                    state.copy(
+                        hasAccess = hasAccess,
+                        usage = if (hasAccess) usage else null,
+                        displayItemsByTab = displayItemsByTab,
                         isLoading = false,
                         error = null,
                     )
                 }
                 finishScanIfReady()
             }.onFailure { error ->
-                setState {
-                    it.copy(
-                        hasAccess = repository.hasNetworkUsageAccess(),
+                val hasAccess = repository.hasNetworkUsageAccess()
+                setState { state ->
+                    state.copy(
+                        hasAccess = hasAccess,
+                        usage = if (hasAccess) state.usage else null,
+                        displayItemsByTab = if (hasAccess) state.displayItemsByTab else emptyMap(),
                         isLoading = false,
                         error = UiText.Res(R.string.load_failed),
                     )
@@ -115,6 +128,14 @@ class NetworkUsageViewModel(
             }
         }
     }
+
+    private fun buildDisplayItemsByTab(usage: NetworkUsageResultModel): Map<NetworkUsageTab, List<NetworkUsageDisplayItem>> =
+        NetworkUsageTab.entries.associateWith { tab ->
+            buildNetworkUsageDisplayItems(
+                apps = usage.appsFor(tab),
+                selectedTotalBytes = usage.totalBytesFor(tab),
+            )
+        }
 
     private fun startScanDelay() {
         scanJob?.cancel()

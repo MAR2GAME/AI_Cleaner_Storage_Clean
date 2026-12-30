@@ -57,7 +57,7 @@ fun AppUsageScreen(
     ) {
         if (state.hasAccess && state.isScanning) {
             ToolboxScanningContent(
-                centerIconRes = R.drawable.ic_scan_app_usage,
+                centerIconRes = R.drawable.ic_toolbox_app_usage,
                 captionText = stringResource(R.string.app_usage),
             )
         } else if (state.hasAccess) {

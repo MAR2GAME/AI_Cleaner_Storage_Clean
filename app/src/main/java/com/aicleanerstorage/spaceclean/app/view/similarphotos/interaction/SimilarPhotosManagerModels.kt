@@ -30,15 +30,18 @@ data class SimilarPhotosManagerUiState(
     val detailStartIndex: Int? = null,
     val deletedBytes: Long = 0L,
     val error: UiText? = null,
+    val items: List<SimilarPhotoItem> = groups.flatMap { it.items },
+    val displayGroups: List<FileImageGroupDisplayItem> =
+        groups.map { group ->
+            FileImageGroupDisplayItem(group.count, group.items.map { it.toDisplayItem() })
+        },
+    val displayItems: List<FileImageDisplayItem> = items.map { it.toDisplayItem() },
+    val bulkSelectableIds: Set<Int> = items.filterNot { it.bestPhoto }.map { it.id }.toSet(),
+    val totalSizeBytes: Long = items.sumOf { it.file.sizeBytes },
+    val detailIndexById: Map<Int, Int> = items.mapIndexed { index, item -> item.id to index }.toMap(),
 ) {
-    val items: List<SimilarPhotoItem> get() = groups.flatMap { it.items }
     val totalPhotoCount: Int get() = items.size
-    val totalSizeBytes: Long get() = items.sumOf { it.file.sizeBytes }
-    val displayItems: List<FileImageDisplayItem> get() = items.map { it.toDisplayItem() }
-    val displayGroups: List<FileImageGroupDisplayItem>
-        get() = groups.map { group -> FileImageGroupDisplayItem(group.count, group.items.map { it.toDisplayItem() }) }
     val visibleIds: Set<Int> get() = items.map { it.id }.toSet()
-    val bulkSelectableIds: Set<Int> get() = items.filterNot { it.bestPhoto }.map { it.id }.toSet()
     val allSelected: Boolean get() = bulkSelectableIds.isNotEmpty() && selectedIds.containsAll(bulkSelectableIds)
     val selectedFiles: List<ManagedFileModel> get() = items.filter { it.id in selectedIds }.map { it.file }
     val selectedSizeBytes: Long get() = selectedFiles.sumOf { it.sizeBytes }

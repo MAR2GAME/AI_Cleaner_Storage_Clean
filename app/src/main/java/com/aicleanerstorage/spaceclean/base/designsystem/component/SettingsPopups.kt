@@ -23,8 +23,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -125,14 +127,25 @@ private fun TemperatureOption(
 fun SettingsRateDialog(
     onDismiss: () -> Unit,
     onRate: () -> Unit,
+    onResult: (ifOk: Boolean) -> Unit = {},
 ) {
     var rating by remember { mutableIntStateOf(0) }
     var showFeedback by remember { mutableStateOf(false) }
+    var reported by remember { mutableStateOf(false) }
 
-    fun close() = onDismiss()
+    fun report(ifOk: Boolean) {
+        if (reported) return
+        reported = true
+        onResult(ifOk)
+    }
+
+    fun close(ifOk: Boolean) {
+        report(ifOk)
+        onDismiss()
+    }
 
     Dialog(
-        onDismissRequest = { close() },
+        onDismissRequest = { close(false) },
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
@@ -148,7 +161,7 @@ fun SettingsRateDialog(
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
-                            onClick = { close() },
+                            onClick = { close(false) },
                         ),
             )
             if (showFeedback) {
@@ -170,7 +183,7 @@ fun SettingsRateDialog(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        RateFeedbackContent(onDismiss = { close() })
+                        RateFeedbackContent(onDismiss = { close(false) })
                     }
                 }
             } else {
@@ -179,12 +192,13 @@ fun SettingsRateDialog(
                     onRatingChange = { rating = it },
                     onSubmit = {
                         if (rating >= 4) {
-                            close()
+                            close(true)
                             onRate()
                         } else {
                             showFeedback = true
                         }
                     },
+                    onClose = { close(false) },
                     modifier = Modifier.align(Alignment.Center).offset(y = (-41).dp),
                 )
             }
@@ -197,6 +211,7 @@ private fun RateSelectionContent(
     rating: Int,
     onRatingChange: (Int) -> Unit,
     onSubmit: () -> Unit,
+    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -291,11 +306,33 @@ private fun RateSelectionContent(
                     )
                 }
             }
+            RateCloseButton(
+                onClick = onClose,
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+            )
         }
         Image(
             painter = painterResource(R.drawable.rate_hand),
             contentDescription = null,
             modifier = Modifier.align(Alignment.TopCenter).size(width = 111.dp, height = 110.dp),
+        )
+    }
+}
+
+@Composable
+private fun RateCloseButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier,
+    ) {
+        Icon(
+            imageVector = Icons.Default.Close,
+            contentDescription = stringResource(R.string.close),
+            tint = Color(0xFF282927),
+            modifier = Modifier.size(24.dp),
         )
     }
 }

@@ -1,12 +1,11 @@
-﻿package com.aicleanerstorage.spaceclean.app.view.similarphotos.ui
+package com.aicleanerstorage.spaceclean.app.view.similarphotos.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -15,6 +14,7 @@ import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileOpe
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerDeleteBottomBar
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerPageBrush
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerScaffold
+import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerSelectAllAction
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerSimilarPhotosParams
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerSimilarPhotosView
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileOperationPhaseContent
@@ -28,13 +28,20 @@ fun SimilarPhotosManagerScreen(
     onAction: (SimilarPhotosAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scrollState = remember { ScrollState(0) }
-    val displayItems = state.displayItems
+    val listState = rememberLazyListState()
     val isDetailMode = state.detailStartIndex != null
     BackHandler { onAction(SimilarPhotosAction.BackClicked) }
     FileManagerScaffold(
         title = stringResource(R.string.nav_similar_photos),
         onBack = { onAction(SimilarPhotosAction.BackClicked) },
+        actions = {
+            if (state.permissionGranted && state.phase == FileOperationPhase.Browsing) {
+                FileManagerSelectAllAction(
+                    selected = state.allSelected,
+                    onClick = { onAction(SimilarPhotosAction.VisibleItemsToggled) },
+                )
+            }
+        },
         bottomBar = {
             if (state.permissionGranted &&
                 (state.phase == FileOperationPhase.Browsing || state.phase == FileOperationPhase.NoResults) &&
@@ -51,9 +58,6 @@ fun SimilarPhotosManagerScreen(
     ) {
         val result = state.resultSize
         Column(modifier = modifier.background(FileManagerPageBrush).padding(horizontal = 16.dp)) {
-            if (state.phase == FileOperationPhase.Browsing) {
-                androidx.compose.material3.Text(stringResource(R.string.similar_photo_grouping_hint))
-            }
             FileOperationPhaseContent(
                 FileOperationPhaseParams(
                     phase = state.phase,
@@ -72,9 +76,7 @@ fun SimilarPhotosManagerScreen(
                         totalCount = state.totalPhotoCount,
                         totalSizeBytes = state.totalSizeBytes,
                         selectedIds = state.selectedIds,
-                        allSelected = state.allSelected,
-                        scrollState = scrollState,
-                        onToggleAll = { onAction(SimilarPhotosAction.VisibleItemsToggled) },
+                        listState = listState,
                         onToggleGroup = { group ->
                             val bulkSelectableIds =
                                 group.items
@@ -85,8 +87,7 @@ fun SimilarPhotosManagerScreen(
                         },
                         onSelect = { onAction(SimilarPhotosAction.SelectionToggled(it)) },
                         onOpenDetail = { item ->
-                            val index = displayItems.indexOfFirst { it.id == item.id }.coerceAtLeast(0)
-                            onAction(SimilarPhotosAction.DetailClicked(index))
+                            onAction(SimilarPhotosAction.DetailClicked(state.detailIndexById[item.id] ?: 0))
                         },
                     ),
                 )

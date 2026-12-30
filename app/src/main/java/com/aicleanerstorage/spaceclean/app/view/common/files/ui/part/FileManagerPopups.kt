@@ -26,11 +26,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,20 +35,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.aicleanerstorage.spaceclean.R
-import kotlinx.coroutines.delay
 
 private val FileDialogTextColor = Color(0xFF282927)
 private val FileDialogDismissColor = Color(0xFF999999)
 private val FileDialogDeleteColor = Color(0xFFFF4F51)
 private val FileDialogGradientStart = Color(0xFFDFFFDC)
-private val FileDialogButtonStart = Color(0xFFD0FD91)
-private val FileDialogButtonEnd = Color(0xFF5DD595)
 private val FileDialogShape = RoundedCornerShape(12.dp)
 private val FileDialogButtonShape = RoundedCornerShape(26.dp)
 
@@ -98,37 +90,6 @@ fun DeleteConfirmDialog(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
         }
-    }
-}
-
-@Composable
-fun NoResultsDialog(onBack: () -> Unit) {
-    var showDialog by remember { mutableStateOf(true) }
-    var pendingBack by remember { mutableStateOf(false) }
-
-    fun closeDialogThenBack() {
-        if (pendingBack) return
-        showDialog = false
-        pendingBack = true
-    }
-
-    LaunchedEffect(pendingBack) {
-        if (!pendingBack) return@LaunchedEffect
-        delay(200L)
-        pendingBack = false
-        onBack()
-    }
-
-    if (!showDialog) return
-
-    FileManagerDialog(onDismissRequest = ::closeDialogThenBack) {
-        FileManagerDialogTitle(text = stringResource(R.string.file_scan_completed_no_results))
-        FileManagerGradientButton(
-            text = stringResource(R.string.file_back_to_main_page),
-            onClick = ::closeDialogThenBack,
-            minHeight = 46.dp,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 
@@ -231,42 +192,6 @@ private fun FileManagerOutlinedButton(
             fontSize = 16.sp,
             lineHeight = 19.sp,
             fontWeight = FontWeight.Normal,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-private fun FileManagerGradientButton(
-    text: String,
-    onClick: () -> Unit,
-    minHeight: Dp,
-    modifier: Modifier = Modifier,
-) {
-    Button(
-        onClick = onClick,
-        modifier =
-            modifier
-                .heightIn(min = minHeight)
-                .background(
-                    brush = Brush.horizontalGradient(listOf(FileDialogButtonStart, FileDialogButtonEnd)),
-                    shape = FileDialogButtonShape,
-                ),
-        shape = FileDialogButtonShape,
-        colors =
-            ButtonDefaults.buttonColors(
-                containerColor = Color.Transparent,
-                contentColor = FileDialogTextColor,
-            ),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-    ) {
-        Text(
-            text = text,
-            color = FileDialogTextColor,
-            fontSize = 18.sp,
-            lineHeight = 21.sp,
-            fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )

@@ -1,7 +1,7 @@
 package com.aicleanerstorage.spaceclean.app.view.common.files.ui.part
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.lazy.LazyListState
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileListDisplayItem
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileListDisplayStyle
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileManagerTabDisplayItem
@@ -13,7 +13,7 @@ data class FileManagerListParams(
     val selectedTabIndex: Int,
     val selectedIds: Set<Int>,
     val allSelected: Boolean,
-    val scrollState: ScrollState,
+    val listState: LazyListState,
     val style: FileListDisplayStyle,
     val onTabSelected: (Int) -> Unit,
     val onToggleAll: () -> Unit,

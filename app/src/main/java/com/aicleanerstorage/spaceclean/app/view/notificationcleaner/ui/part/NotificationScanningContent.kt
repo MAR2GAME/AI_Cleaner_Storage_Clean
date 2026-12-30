@@ -10,7 +10,7 @@ import com.aicleanerstorage.spaceclean.app.view.common.ToolboxScanningContent
 @Composable
 internal fun NotificationScanningContent() {
     ToolboxScanningContent(
-        centerIconRes = R.drawable.ic_scan_notification_clean,
+        centerIconRes = R.drawable.ic_toolbox_notification_cleaner,
         captionText = stringResource(R.string.scan_loading_fallback),
         modifier = Modifier.fillMaxSize(),
     )
