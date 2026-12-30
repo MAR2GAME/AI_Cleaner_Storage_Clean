@@ -11,6 +11,8 @@ import kotlinx.coroutines.withContext
 internal class LockableAppQuery(
     private val context: Context,
 ) {
+    private val essentialAppPolicy = EssentialAppPolicy(context)
+
     suspend fun loadLaunchableApps(): List<AppLockAppModel> =
         withContext(Dispatchers.IO) {
             val packageManager = context.packageManager
@@ -56,6 +58,7 @@ internal class LockableAppQuery(
                 packageName = packageName,
                 appName = applicationInfo.loadLabel(packageManager).toString(),
                 isLocked = false,
+                restriction = essentialAppPolicy.restrictionFor(packageName),
             )
         }.getOrNull()
     }

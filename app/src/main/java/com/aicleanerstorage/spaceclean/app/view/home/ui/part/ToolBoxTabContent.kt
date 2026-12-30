@@ -166,12 +166,12 @@ private fun ToolboxShortcut(
 
 private fun AppDestination.toolboxIconSize(): DpSize =
     when (this) {
-        AppDestination.AppUsage -> DpSize(39.dp, 41.dp)
-        AppDestination.NotificationCleaner -> DpSize(39.dp, 44.dp)
-        AppDestination.WhatsAppCleaner -> DpSize(44.dp, 44.dp)
-        AppDestination.NetworkUsage -> DpSize(41.dp, 41.dp)
-        AppDestination.NetworkScan -> DpSize(45.dp, 41.dp)
-        AppDestination.NetworkSpeed -> DpSize(40.dp, 23.dp)
+        AppDestination.AppUsage -> DpSize(40.dp, 40.dp)
+        AppDestination.NotificationCleaner -> DpSize(40.dp, 40.dp)
+        AppDestination.WhatsAppCleaner -> DpSize(40.dp, 40.dp)
+        AppDestination.NetworkUsage -> DpSize(40.dp, 40.dp)
+        AppDestination.NetworkScan -> DpSize(40.dp, 40.dp)
+        AppDestination.NetworkSpeed -> DpSize(40.dp, 40.dp)
         else -> DpSize(40.dp, 40.dp)
     }
 

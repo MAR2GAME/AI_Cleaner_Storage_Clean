@@ -90,6 +90,9 @@
     <string name="lock_all_apps">すべてのアプリをロック</string>
     <string name="locked_apps">ロック中のアプリ</string>
     <string name="my_apps">マイアプリ</string>
+    <string name="unlocked_apps">ロック解除済みアプリ</string>
+    <string name="app_lock_phone_unavailable">重要な機能を利用できるように、電話はロックできません。</string>
+    <string name="app_lock_settings_unavailable">重要な機能を利用できるように、設定はロックできません。</string>
     <string name="search_app">アプリを検索</string>
     <string name="please_enter_app_name">アプリ名を入力してください</string>
     <string name="turn_on_auto_lock">自動ロックをオン</string>
@@ -304,6 +307,8 @@
     <string name="file_suggestion_battery_desc">スマートフォンのバッテリー情報を表示</string>
     <string name="file_scanning_screenshots">スクリーンショットをスキャン中...</string>
     <string name="file_scanning_audios">音声をスキャン中...</string>
+    <string name="file_play_video">動画を再生</string>
+    <string name="file_video_playback_error">この動画を再生できません。“再生”をタップしてもう一度お試しください。</string>
     <string name="file_scanning_similar_photos">類似写真をスキャン中...</string>
     <string name="file_scanning_photo_privacy">写真のプライバシーをスキャン中...</string>
     <string name="file_scanning_large_files">大きいファイルをスキャン中...</string>

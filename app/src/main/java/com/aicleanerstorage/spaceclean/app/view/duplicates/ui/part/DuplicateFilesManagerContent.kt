@@ -1,6 +1,5 @@
 package com.aicleanerstorage.spaceclean.app.view.duplicates.ui.part
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,8 +25,7 @@ import com.aicleanerstorage.spaceclean.base.util.FormatUtil
 internal fun DuplicateFilesManagerContent(
     uiState: DuplicateFilesManagerUiState,
     groupListState: LazyListState,
-    scrollStateForGroup: (Int) -> ScrollState,
-    onToggleAll: () -> Unit,
+    listStateForGroup: (Int) -> LazyListState,
     onOpenGroup: (DuplicateGroupItem) -> Unit,
     onToggleFile: (DuplicateFileEntry) -> Unit,
     onAutoSelect: () -> Unit,
@@ -62,10 +60,8 @@ internal fun DuplicateFilesManagerContent(
                     DuplicateFileGroupList(
                         groups = uiState.groups,
                         selectedFileKeys = uiState.selectedFileKeys,
-                        allSelected = uiState.allSelected,
                         showWarning = uiState.showWarning,
                         listState = groupListState,
-                        onToggleAll = onToggleAll,
                         onOpenGroup = onOpenGroup,
                         onToggleGroupSelection = onToggleGroupSelection,
                         onAcceptWarning = onAcceptWarning,
@@ -74,7 +70,7 @@ internal fun DuplicateFilesManagerContent(
                     DuplicateFileGroupContent(
                         group = group,
                         selectedFileKeys = uiState.selectedFileKeys,
-                        scrollState = scrollStateForGroup(group.id),
+                        listState = listStateForGroup(group.id),
                         onToggleFile = onToggleFile,
                         onAutoSelect = onAutoSelect,
                         onToggleGroupSelection = { onToggleGroupSelection(group) },

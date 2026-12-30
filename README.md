@@ -5,7 +5,6 @@ Android 单 Activity + Compose + MVI + Koin + 类型化导航的存储清理应�
 ## 模块
 
 - `:app`：应用、页面、领域与数据实现。
-- `:junkcc`：独立资源模块，不参与业务代码。
 
 ## 包结构
 

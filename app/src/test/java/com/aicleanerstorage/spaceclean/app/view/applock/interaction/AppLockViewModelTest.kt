@@ -1,7 +1,9 @@
 ﻿package com.aicleanerstorage.spaceclean.app.view.applock.interaction
 
+import com.aicleanerstorage.spaceclean.R
 import com.aicleanerstorage.spaceclean.base.permission.AppPermission
 import com.aicleanerstorage.spaceclean.domain.model.applock.AppLockAppModel
+import com.aicleanerstorage.spaceclean.domain.model.applock.AppLockRestriction
 import com.aicleanerstorage.spaceclean.domain.port.AppLockRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,6 +19,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -127,6 +130,52 @@ class AppLockViewModelTest {
             advanceUntilIdle()
 
             assertTrue(events.any { it is AppLockEvent.Exit })
+        }
+
+    @Test
+    fun `phone cannot be locked`() =
+        runTest(dispatcher) {
+            val viewModel =
+                viewModel(
+                    apps =
+                        listOf(
+                            AppLockAppModel(
+                                packageName = "com.example.phone",
+                                appName = "Phone",
+                                isLocked = false,
+                                restriction = AppLockRestriction.Phone,
+                            ),
+                        ),
+                )
+            advanceUntilIdle()
+
+            viewModel.dispatch(AppLockAction.PackageToggled("com.example.phone"))
+
+            assertEquals(R.string.app_lock_phone_unavailable, viewModel.state.value.toastRes)
+            assertFalse(viewModel.state.value.apps.single().isLocked)
+        }
+
+    @Test
+    fun `settings cannot be locked`() =
+        runTest(dispatcher) {
+            val viewModel =
+                viewModel(
+                    apps =
+                        listOf(
+                            AppLockAppModel(
+                                packageName = "com.example.settings",
+                                appName = "Settings",
+                                isLocked = false,
+                                restriction = AppLockRestriction.Settings,
+                            ),
+                        ),
+                )
+            advanceUntilIdle()
+
+            viewModel.dispatch(AppLockAction.PackageToggled("com.example.settings"))
+
+            assertEquals(R.string.app_lock_settings_unavailable, viewModel.state.value.toastRes)
+            assertFalse(viewModel.state.value.apps.single().isLocked)
         }
 
     private fun lockedApp(): AppLockAppModel = AppLockAppModel("com.example.app", "Example", isLocked = true)

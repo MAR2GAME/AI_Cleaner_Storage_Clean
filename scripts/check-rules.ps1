@@ -196,7 +196,7 @@ if (Test-CheckEnabled 'packageMatchesDirectory') {
     if ($bad.Count -eq 0) { Add-Pass 'packageMatchesDirectory' } else { $bad | Select-Object -First 20 | ForEach-Object { Add-Failure 'packageMatchesDirectory' $_ } }
 }
 
-# 10. every locale keeps the default key set; report translation coverage.
+# 10. every locale keeps the default string/plural key sets; report translation coverage.
 if (Test-CheckEnabled 'localeParity') {
     $resDir = Join-Path $root 'app/src/main/res'
     $defaultFile = Join-Path $resDir 'values/strings.xml'
@@ -205,10 +205,19 @@ if (Test-CheckEnabled 'localeParity') {
     $defaultText = @{}
     $defaultXml = [xml](Get-Content -LiteralPath $defaultFile -Raw -Encoding UTF8)
     foreach ($node in $defaultXml.resources.string) { $defaultText[$node.name] = $node.InnerText }
+    $defaultPluralFile = Join-Path $resDir 'values/plurals.xml'
+    $defaultPluralText = @{}
+    if (Test-Path -LiteralPath $defaultPluralFile) {
+        $defaultPluralXml = [xml](Get-Content -LiteralPath $defaultPluralFile -Raw -Encoding UTF8)
+        foreach ($plural in $defaultPluralXml.resources.plurals) {
+            $defaultPluralText[$plural.name] = @($plural.item | ForEach-Object { [string]$_.InnerText })
+        }
+    }
     $missingTotal = 0
     $parityFailures = 0
     $coverage = @()
     Get-ChildItem -LiteralPath $resDir -Directory | Where-Object { $_.Name -like 'values-*' } | ForEach-Object {
+        $localeName = $_.Name
         $file = Join-Path $_.FullName 'strings.xml'
         if (-not (Test-Path -LiteralPath $file)) { return }
         $keys = (Select-String -LiteralPath $file -Pattern 'name="([^"]+)"' -AllMatches).Matches |
@@ -216,7 +225,12 @@ if (Test-CheckEnabled 'localeParity') {
         $missing = @($defaultKeys | Where-Object { $_ -notin $keys })
         if ($missing.Count -gt 0) {
             $missingTotal += $missing.Count
-            Add-Failure 'localeParity' ("{0} missing {1} key(s): {2}" -f $_.Name, $missing.Count, ($missing -join ', '))
+            Add-Failure 'localeParity' ("{0} missing {1} key(s): {2}" -f $localeName, $missing.Count, ($missing -join ', '))
+        }
+        $extra = @($keys | Where-Object { $_ -notin $defaultKeys } | Sort-Object)
+        if ($extra.Count -gt 0) {
+            $parityFailures++
+            Add-Failure 'localeParity' ("{0} has {1} extra key(s): {2}" -f $localeName, $extra.Count, ($extra -join ', '))
         }
         try {
             $localeXml = [xml](Get-Content -LiteralPath $file -Raw -Encoding UTF8)
@@ -231,21 +245,66 @@ if (Test-CheckEnabled 'localeParity') {
                 $localSlots = @([regex]::Matches([string]$node.InnerText, '%\d+\$[sd]') | ForEach-Object { $_.Value } | Sort-Object)
                 if (($englishSlots -join ',') -ne ($localSlots -join ',')) {
                     $parityFailures++
-                    Add-Failure 'localeParity' ("{0} placeholder mismatch in {1}: default [{2}] got [{3}]" -f $_.Name, $node.name, ($englishSlots -join ','), ($localSlots -join ','))
+                    Add-Failure 'localeParity' ("{0} placeholder mismatch in {1}: default [{2}] got [{3}]" -f $localeName, $node.name, ($englishSlots -join ','), ($localSlots -join ','))
                 } elseif ([string]::IsNullOrWhiteSpace([string]$node.InnerText) -and -not [string]::IsNullOrWhiteSpace($defaultText[$node.name])) {
                     $parityFailures++
-                    Add-Failure 'localeParity' ("{0} empty value for {1}" -f $_.Name, $node.name)
+                    Add-Failure 'localeParity' ("{0} empty value for {1}" -f $localeName, $node.name)
                 }
                 # A raw apostrophe or quote breaks aapt2 (must be \' or \"); catch it before the build.
                 if ([string]$node.InnerText -match '(?<!\\)[''"]') {
                     $parityFailures++
-                    Add-Failure 'localeParity' ("{0} unescaped quote in {1}" -f $_.Name, $node.name)
+                    Add-Failure 'localeParity' ("{0} unescaped quote in {1}" -f $localeName, $node.name)
                 }
             }
-            if ($total -gt 0) { $coverage += ("{0}={1:P0}" -f $_.Name, ($translated / $total)) }
+            if ($total -gt 0) { $coverage += ("{0}={1:P0}" -f $localeName, ($translated / $total)) }
         } catch {
             $parityFailures++
-            Add-Failure 'localeParity' ("{0} cannot be parsed as XML" -f $_.Name)
+            Add-Failure 'localeParity' ("{0} cannot be parsed as XML" -f $localeName)
+        }
+        if ($defaultPluralText.Count -gt 0) {
+            $pluralFile = Join-Path $_.FullName 'plurals.xml'
+            if (-not (Test-Path -LiteralPath $pluralFile)) {
+                $parityFailures++
+                Add-Failure 'localeParity' ("{0} missing plurals.xml" -f $localeName)
+            } else {
+                try {
+                    $localePluralXml = [xml](Get-Content -LiteralPath $pluralFile -Raw -Encoding UTF8)
+                    $localePluralNames = @($localePluralXml.resources.plurals | ForEach-Object { $_.name })
+                    $missingPlurals = @($defaultPluralText.Keys | Where-Object { $_ -notin $localePluralNames } | Sort-Object)
+                    if ($missingPlurals.Count -gt 0) {
+                        $parityFailures++
+                        Add-Failure 'localeParity' ("{0} missing {1} plural(s): {2}" -f $localeName, $missingPlurals.Count, ($missingPlurals -join ', '))
+                    }
+                    $extraPlurals = @($localePluralNames | Where-Object { -not $defaultPluralText.ContainsKey($_) } | Sort-Object)
+                    if ($extraPlurals.Count -gt 0) {
+                        $parityFailures++
+                        Add-Failure 'localeParity' ("{0} extra {1} plural(s): {2}" -f $localeName, $extraPlurals.Count, ($extraPlurals -join ', '))
+                    }
+                    foreach ($plural in $localePluralXml.resources.plurals) {
+                        if (-not $defaultPluralText.ContainsKey($plural.name)) { continue }
+                        $defaultSlots = @($defaultPluralText[$plural.name] | ForEach-Object {
+                            [regex]::Matches([string]$_, '%\d+\$[sd]') | ForEach-Object { $_.Value }
+                        } | Sort-Object -Unique)
+                        foreach ($item in $plural.item) {
+                            $localSlots = @([regex]::Matches([string]$item.InnerText, '%\d+\$[sd]') | ForEach-Object { $_.Value } | Sort-Object -Unique)
+                            if (($defaultSlots -join ',') -ne ($localSlots -join ',')) {
+                                $parityFailures++
+                                Add-Failure 'localeParity' ("{0} plural placeholder mismatch in {1}[{2}]: default [{3}] got [{4}]" -f $localeName, $plural.name, $item.quantity, ($defaultSlots -join ','), ($localSlots -join ','))
+                            } elseif ([string]::IsNullOrWhiteSpace([string]$item.InnerText)) {
+                                $parityFailures++
+                                Add-Failure 'localeParity' ("{0} empty plural value for {1}[{2}]" -f $localeName, $plural.name, $item.quantity)
+                            }
+                            if ([string]$item.InnerText -match '(?<!\\)[''"]') {
+                                $parityFailures++
+                                Add-Failure 'localeParity' ("{0} unescaped quote in plural {1}[{2}]" -f $localeName, $plural.name, $item.quantity)
+                            }
+                        }
+                    }
+                } catch {
+                    $parityFailures++
+                    Add-Failure 'localeParity' ("{0} plurals.xml cannot be parsed as XML" -f $localeName)
+                }
+            }
         }
     }
     if ($missingTotal -eq 0 -and $parityFailures -eq 0) { Add-Pass 'localeParity' }
@@ -474,7 +533,7 @@ if (Test-CheckEnabled 'portStateFlow') {
 # 22. painterResource only accepts <vector> XML or raster assets; anything else
 #     (shape/selector/layer-list/adaptive-icon XML) crashes at composition time.
 if (Test-CheckEnabled 'painterResourceType') {
-    $resDirs = @((Join-Path $root 'app/src/main/res'), (Join-Path $root 'junkcc/src/main/res')) |
+    $resDirs = @((Join-Path $root 'app/src/main/res')) |
         Where-Object { Test-Path -LiteralPath $_ }
     $resourceIndex = @{}
     foreach ($resDir in $resDirs) {

@@ -1,9 +1,11 @@
 package com.aicleanerstorage.spaceclean.app.view.applock.interaction
 
 import androidx.lifecycle.viewModelScope
+import com.aicleanerstorage.spaceclean.R
 import com.aicleanerstorage.spaceclean.base.mvi.MviViewModel
 import com.aicleanerstorage.spaceclean.base.permission.AppPermission
 import com.aicleanerstorage.spaceclean.domain.model.applock.AppLockAppModel
+import com.aicleanerstorage.spaceclean.domain.model.applock.AppLockRestriction
 import com.aicleanerstorage.spaceclean.domain.port.AppLockRepository
 import com.aicleanerstorage.spaceclean.domain.rule.AppLockPinRule
 import kotlinx.coroutines.CancellationException
@@ -118,7 +120,12 @@ class AppLockViewModel(
 
     private fun togglePackage(packageName: String) {
         val current = currentState
-        if (current.apps.none { it.packageName == packageName }) return
+        val app = current.apps.firstOrNull { it.packageName == packageName } ?: return
+        val restrictionToastRes = app.restriction.toastRes()
+        if (restrictionToastRes != null) {
+            setState { it.copy(toastRes = restrictionToastRes) }
+            return
+        }
         val updatedApps =
             current.apps.map { app ->
                 if (app.packageName == packageName) app.copy(isLocked = !app.isLocked) else app
@@ -134,7 +141,10 @@ class AppLockViewModel(
 
     private fun toggleAllApps() {
         val lock = !currentState.allAppsLocked
-        val updatedApps = currentState.apps.map { it.copy(isLocked = lock) }
+        val updatedApps =
+            currentState.apps.map { app ->
+                if (app.restriction == AppLockRestriction.None) app.copy(isLocked = lock) else app.copy(isLocked = false)
+            }
         setState { it.copy(apps = updatedApps) }
         if (currentState.page == AppLockPage.Manage) {
             repository.setLockedPackages(updatedApps.filter { it.isLocked }.map { it.packageName }.toSet())
@@ -326,7 +336,13 @@ class AppLockViewModel(
                 }
             val mergedApps =
                 if (!repository.isPinSet() && existingLocks.isNotEmpty()) {
-                    apps.map { app -> existingLocks[app.packageName]?.let { app.copy(isLocked = it) } ?: app }
+                    apps.map { app ->
+                        existingLocks[app.packageName]?.let { locked ->
+                            app.copy(
+                                isLocked = locked && app.restriction == AppLockRestriction.None,
+                            )
+                        } ?: app
+                    }
                 } else {
                     apps
                 }
@@ -344,3 +360,10 @@ class AppLockViewModel(
         private const val PIN_COMPLETE_DISPLAY_DELAY_MS = 220L
     }
 }
+
+private fun AppLockRestriction.toastRes(): Int? =
+    when (this) {
+        AppLockRestriction.Phone -> R.string.app_lock_phone_unavailable
+        AppLockRestriction.Settings -> R.string.app_lock_settings_unavailable
+        AppLockRestriction.None -> null
+    }

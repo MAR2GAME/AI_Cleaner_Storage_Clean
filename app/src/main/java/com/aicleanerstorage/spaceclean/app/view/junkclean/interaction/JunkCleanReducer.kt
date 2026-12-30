@@ -6,6 +6,7 @@ import com.aicleanerstorage.spaceclean.base.util.FormatUtil
 import com.aicleanerstorage.spaceclean.domain.error.JunkError
 import com.aicleanerstorage.spaceclean.domain.model.junk.CleanupSummaryModel
 import com.aicleanerstorage.spaceclean.domain.model.junk.JunkCategory
+import com.aicleanerstorage.spaceclean.domain.model.junk.JunkFileModel
 import com.aicleanerstorage.spaceclean.domain.model.junk.JunkScanResultModel
 
 val DefaultResultDisplayCategories =
@@ -97,11 +98,7 @@ object JunkCleanReducer {
                     error = null,
                 )
 
-            is JunkPreviewLoaded ->
-                publishPreview(
-                    state.copy(session = state.session.copy(lastScan = update.result)),
-                    buildPreviewGroups(update.result),
-                )
+            is JunkPreviewLoaded -> publishPreparedPreview(state, update.preview)
 
             JunkPreviewLoadFailed ->
                 state.copy(
@@ -162,23 +159,18 @@ object JunkCleanReducer {
                         ),
                 )
 
-            is JunkCleaningStopped -> {
-                val groups =
-                    buildPreviewGroups(update.remaining).map { group ->
-                        group.copy(items = group.items.map { it.copy(isChecked = it.file in update.selected) })
-                    }
-                publishPreview(state, groups).copy(
+            is JunkCleaningStopped ->
+                publishPreparedPreview(state, update.preview).copy(
                     stoppedSummary = update.summary,
                     showStopDialog = false,
                     stopDialogPhase = null,
                     session =
                         state.session.copy(
-                            lastScan = update.remaining,
+                            lastScan = update.preview.result,
                             pendingCleanFiles = emptyList(),
                             execution = JunkCleanExecution(),
                         ),
                 )
-            }
             is JunkStopDialogShown ->
                 state.copy(showStopDialog = true, stopDialogPhase = update.phase)
 
@@ -255,6 +247,52 @@ object JunkCleanReducer {
         )
     }
 
+    internal fun buildPreview(
+        result: JunkScanResultModel,
+        selectedFiles: Set<JunkFileModel>? = null,
+    ): JunkPreviewState {
+        val groups =
+            buildPreviewGroups(result).let { built ->
+                if (selectedFiles == null) {
+                    built
+                } else {
+                    built.map { group ->
+                        group.copy(items = group.items.map { it.copy(isChecked = it.file in selectedFiles) })
+                    }
+                }
+            }
+        val checkedEmptyCategories =
+            defaultEmptyCheckedCategories(groups)
+                .filter { category ->
+                    groups.firstOrNull { it.category == category }?.items?.isEmpty() ?: true
+                }.toSet()
+        return JunkPreviewState(
+            result = result,
+            groups = groups,
+            checkedEmptyCategories = checkedEmptyCategories,
+            selectedSummary =
+                SelectionSummary(
+                    checkedCount = groups.sumOf { it.checkedCount },
+                    checkedSize = groups.sumOf { it.checkedSize },
+                    checkedEmptyCategoryCount = checkedEmptyCategories.size,
+                ),
+        )
+    }
+
+    private fun publishPreparedPreview(
+        state: JunkCleanUiState,
+        preview: JunkPreviewState,
+    ): JunkCleanUiState =
+        state.copy(
+            phase = JunkCleanPhase.Preview,
+            stoppedSummary = null,
+            groups = preview.groups,
+            checkedEmptyCategories = preview.checkedEmptyCategories,
+            selectedSummary = preview.selectedSummary,
+            session = state.session.copy(lastScan = preview.result),
+            error = null,
+        )
+
     private fun publishPreview(
         state: JunkCleanUiState,
         groups: List<CategoryCleanGroup>,
@@ -288,8 +326,7 @@ object JunkCleanReducer {
     private fun defaultEmptyCheckedCategories(groups: List<CategoryCleanGroup>): Set<JunkCategory> {
         val groupsByCategory = groups.associateBy { it.category }
         val residualHasFiles =
-            groupsByCategory[JunkCategory.RESIDUAL]?.items?.isNotEmpty() == true ||
-                groupsByCategory[JunkCategory.DUPLICATE]?.items?.isNotEmpty() == true
+            groupsByCategory[JunkCategory.RESIDUAL]?.items?.isNotEmpty() == true
         return DefaultResultDisplayCategories
             .filter { category ->
                 when (category) {

@@ -38,7 +38,10 @@ class AppRuntimeService : Service() {
     override fun onCreate() {
         super.onCreate()
         notification = ForegroundNotification(this)
-        notification.show()
+        if (!notification.start()) {
+            stopSelf()
+            return
+        }
 
         appLock = AppLockMonitor(this, appLockRepository, appUsageRepository, serviceScope)
         packageEvents = AppLockPackageEvents(this, appLockRepository, ::sync)
@@ -51,7 +54,11 @@ class AppRuntimeService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
-        notification.show()
+        if (!notification.start()) {
+            stopSelfResult(startId)
+            return START_NOT_STICKY
+        }
+        notification.restore()
         sync()
         return START_STICKY
     }
@@ -59,10 +66,10 @@ class AppRuntimeService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
-        packageEvents.unregister()
-        appLock.stop()
+        if (::packageEvents.isInitialized) packageEvents.unregister()
+        if (::appLock.isInitialized) appLock.stop()
         runCatching { batteryHistorySampler.stop(BatteryHistoryOwner.Service) }
-        notification.stop()
+        if (::notification.isInitialized) notification.stop()
         serviceScope.cancel()
         super.onDestroy()
     }
@@ -107,10 +114,12 @@ class AppRuntimeService : Service() {
         }
 
         fun start(context: Context) {
-            ContextCompat.startForegroundService(
-                context,
-                Intent(context, AppRuntimeService::class.java),
-            )
+            runCatching {
+                ContextCompat.startForegroundService(
+                    context,
+                    Intent(context, AppRuntimeService::class.java),
+                )
+            }
         }
 
         fun stop(context: Context) {

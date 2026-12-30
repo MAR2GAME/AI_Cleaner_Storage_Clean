@@ -23,8 +23,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -196,6 +198,7 @@ fun SettingsRateDialog(
                             showFeedback = true
                         }
                     },
+                    onClose = { close(false) },
                     modifier = Modifier.align(Alignment.Center).offset(y = (-41).dp),
                 )
             }
@@ -208,6 +211,7 @@ private fun RateSelectionContent(
     rating: Int,
     onRatingChange: (Int) -> Unit,
     onSubmit: () -> Unit,
+    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -302,11 +306,33 @@ private fun RateSelectionContent(
                     )
                 }
             }
+            RateCloseButton(
+                onClick = onClose,
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+            )
         }
         Image(
             painter = painterResource(R.drawable.rate_hand),
             contentDescription = null,
             modifier = Modifier.align(Alignment.TopCenter).size(width = 111.dp, height = 110.dp),
+        )
+    }
+}
+
+@Composable
+private fun RateCloseButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier,
+    ) {
+        Icon(
+            imageVector = Icons.Default.Close,
+            contentDescription = stringResource(R.string.close),
+            tint = Color(0xFF282927),
+            modifier = Modifier.size(24.dp),
         )
     }
 }

@@ -9,7 +9,7 @@
 - MVI：所有业务页面 ViewModel 继承 `base/mvi/MviViewModel`，单一 `StateFlow` + 事件 Channel。
 - Koin：`app/di` 是唯一装配点，`MyApp` 启动 `dataModule` 与 `presentationModule`。
 - 类型化导航：`AppDestination` 使用 `@Serializable` 目的地，`AppNavigator` 隔离 `NavHostController`。
-- Gradle 模块：`:app` 承载业务；`:junkcc` 是独立资源模块，不参与业务代码。
+- Gradle 模块：`:app` 承载全部业务。
 
 ## 2. 分层与依赖
 

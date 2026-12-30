@@ -10,6 +10,7 @@ data class DuplicateFilesManagerUiState(
     val blockedPhase: FileOperationPhase? = null,
     val phase: FileOperationPhase = FileOperationPhase.Scanning,
     val groups: List<DuplicateGroupItem> = emptyList(),
+    val allDeleteFileKeys: Set<String> = buildAllDeleteFileKeys(groups),
     val selectedGroupId: Int? = null,
     val selectedFileKeys: Set<String> = emptySet(),
     val pendingDeleteFileKeys: Set<String>? = null,
@@ -20,9 +21,6 @@ data class DuplicateFilesManagerUiState(
 ) {
     val selectedGroup: DuplicateGroupItem?
         get() = groups.firstOrNull { it.id == selectedGroupId }
-
-    val allDeleteFileKeys: Set<String>
-        get() = groups.filter { it.group.hash != null }.flatMap { group -> group.files.drop(1).map(::duplicateFileKey) }.toSet()
 
     val activeDeleteFileKeys: Set<String>
         get() = pendingDeleteFileKeys ?: selectedFileKeys

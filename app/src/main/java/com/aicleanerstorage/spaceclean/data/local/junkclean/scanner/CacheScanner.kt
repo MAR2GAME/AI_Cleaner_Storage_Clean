@@ -1,6 +1,7 @@
 package com.aicleanerstorage.spaceclean.data.local.junkclean.scanner
 
 import android.content.Context
+import com.aicleanerstorage.spaceclean.data.local.storage.ScanDirectoryHelper
 import com.aicleanerstorage.spaceclean.domain.model.junk.JunkCategory
 import com.aicleanerstorage.spaceclean.domain.model.junk.JunkSource
 import java.io.File
@@ -10,7 +11,15 @@ internal class CacheScanner(
 ) : FileSystemJunkScanner() {
     override val category = JunkCategory.CACHE
 
-    override fun getRootDirectories(): List<File> = listOf(context.cacheDir) + context.externalCacheDirs.filterNotNull()
+    private val appCacheDirs =
+        listOfNotNull(context.cacheDir, context.externalCacheDir) + context.externalCacheDirs.filterNotNull()
 
-    override fun sourceOf(file: File): JunkSource = JunkSource.AppCache
+    override fun getRootDirectories(): List<File> = ScanDirectoryHelper.junkDirectories(context)
+
+    override fun sourceOf(file: File): JunkSource =
+        if (appCacheDirs.any { file.toPath().startsWith(it.toPath()) }) {
+            JunkSource.AppCache
+        } else {
+            JunkSource.PublicStorage
+        }
 }

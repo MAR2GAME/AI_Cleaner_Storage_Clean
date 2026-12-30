@@ -2,10 +2,13 @@ package com.aicleanerstorage.spaceclean.app.view.splash.interaction
 
 import com.aicleanerstorage.spaceclean.base.navigation.AppDestination
 
-enum class SplashStage {
+enum class SplashProgressStage {
+    NotificationPermission,
+    ConsentInfo,
+    ConsentForm,
     Preparing,
-    Finishing,
-    Completed,
+    AdPending,
+    Complete,
 }
 
 enum class SplashPauseReason {
@@ -14,17 +17,22 @@ enum class SplashPauseReason {
 }
 
 data class SplashUiState(
-    val stage: SplashStage = SplashStage.Preparing,
+    val stage: SplashProgressStage = SplashProgressStage.NotificationPermission,
     val pauseReasons: Set<SplashPauseReason> = emptySet(),
 ) {
     val paused: Boolean get() = pauseReasons.isNotEmpty()
-    val finishRequested: Boolean get() = stage == SplashStage.Finishing
 }
 
 sealed interface SplashAction {
-    data object VisualPreparationCompleted : SplashAction
+    data class ProgressStageChanged(
+        val stage: SplashProgressStage,
+    ) : SplashAction
 
-    data object VisualFinished : SplashAction
+    /** 进度条动画已到 Complete（100%）；只用于与启动完成共同决定导航。 */
+    data object ProgressAnimationCompleted : SplashAction
+
+    /** 启动流水线（通知权限、UMP、开屏广告）结束，可以决定并进入首个真实页面。 */
+    data object StartupFinished : SplashAction
 
     data object TermsClicked : SplashAction
 

@@ -135,7 +135,7 @@ internal fun UsageDataCard(
 
 private val StopRed = Color(0xFFFC4141)
 
-private val StopDisabledOrange = Color(0xFFFC6A41)
+private val StopDisabledGray = Color(0xFFCACDCF)
 
 private val CardRadius = 12.dp
 
@@ -245,7 +245,7 @@ private fun AppUsageRow(
             colors =
                 ButtonDefaults.buttonColors(
                     containerColor = StopRed,
-                    disabledContainerColor = StopDisabledOrange.copy(alpha = 0.65f),
+                    disabledContainerColor = StopDisabledGray,
                     contentColor = Color.White,
                     disabledContentColor = Color.White,
                 ),

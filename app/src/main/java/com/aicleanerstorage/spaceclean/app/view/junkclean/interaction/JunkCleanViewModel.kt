@@ -6,11 +6,13 @@ import com.aicleanerstorage.spaceclean.domain.error.JunkError
 import com.aicleanerstorage.spaceclean.domain.model.files.DeleteStatus
 import com.aicleanerstorage.spaceclean.domain.model.junk.CleanupSummaryModel
 import com.aicleanerstorage.spaceclean.domain.model.junk.JunkFileModel
+import com.aicleanerstorage.spaceclean.domain.model.junk.JunkScanProgressModel
 import com.aicleanerstorage.spaceclean.domain.model.junk.JunkScanResultModel
 import com.aicleanerstorage.spaceclean.domain.port.JunkCleanRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -132,28 +134,21 @@ class JunkCleanViewModel(
     private fun runScan() {
         scanJob =
             viewModelScope.launch {
+                val progressChannel = Channel<JunkScanProgressModel>(Channel.CONFLATED)
+                val progressJob = this.launch { collectScanProgress(progressChannel) }
                 try {
                     val scanStartedAt = System.currentTimeMillis()
                     update(JunkScanStarted)
                     val result =
                         withContext(ioDispatcher) {
-                            cleanRepository.scan { progress ->
-                                if (currentState.phase == JunkCleanPhase.Scanning) {
-                                    update(
-                                        JunkScanProgressUpdated(
-                                            progress = progress.percent,
-                                            currentCategory = progress.currentCategory,
-                                            foundItemCount = progress.foundCount,
-                                            foundTotalSize = progress.foundSize,
-                                        ),
-                                    )
-                                }
-                            }
+                            cleanRepository.scan { progress -> progressChannel.trySend(progress) }
                         }.getOrElse {
                             update(JunkFailed(JunkError.ScanFailed, duringScan = true))
                             return@launch
                         }
                     currentCoroutineContext().ensureActive()
+                    progressChannel.close()
+                    progressJob.cancel()
                     update(JunkScanCompleted(result))
                     delayRemainingScanAnimation(scanStartedAt)
                     loadPreview(result)
@@ -162,8 +157,26 @@ class JunkCleanViewModel(
                 } catch (error: Exception) {
                     currentCoroutineContext().ensureActive()
                     update(JunkFailed(JunkError.ScanFailed, duringScan = true))
+                } finally {
+                    progressChannel.close()
+                    progressJob.cancel()
                 }
             }
+    }
+
+    private suspend fun collectScanProgress(progressChannel: Channel<JunkScanProgressModel>) {
+        for (progress in progressChannel) {
+            if (currentState.phase == JunkCleanPhase.Scanning) {
+                update(
+                    JunkScanProgressUpdated(
+                        progress = progress.percent,
+                        currentCategory = progress.currentCategory,
+                        foundItemCount = progress.foundCount,
+                        foundTotalSize = progress.foundSize,
+                    ),
+                )
+            }
+        }
     }
 
     private fun startCleaning() {
@@ -266,7 +279,8 @@ class JunkCleanViewModel(
                 cleanedCount = processed.size,
                 failedCount = execution.directFailedFiles.size,
             )
-        update(JunkCleaningStopped(files, selected, summary))
+        val preview = withContext(ioDispatcher) { JunkCleanReducer.buildPreview(files, selected) }
+        update(JunkCleaningStopped(preview, summary))
     }
 
     private fun requestStopDialog() {
@@ -287,13 +301,14 @@ class JunkCleanViewModel(
         }
     }
 
-    private fun loadPreview(scanResult: JunkScanResultModel?) {
+    private suspend fun loadPreview(scanResult: JunkScanResultModel?) {
         if (scanResult == null) {
             update(JunkPreviewLoadFailed)
             return
         }
 
-        update(JunkPreviewLoaded(scanResult))
+        val preview = withContext(ioDispatcher) { JunkCleanReducer.buildPreview(scanResult) }
+        update(JunkPreviewLoaded(preview))
     }
 
     private suspend fun finishCleaning(execution: JunkCleanExecution) {

@@ -53,7 +53,7 @@ internal fun HomeHeader(onSettingsClick: () -> Unit) {
         ) {
             Image(
                 painter = painterResource(id = R.drawable.ic_settings),
-                contentDescription = "image description",
+                contentDescription = stringResource(R.string.nav_settings),
                 contentScale = ContentScale.None,
             )
         }

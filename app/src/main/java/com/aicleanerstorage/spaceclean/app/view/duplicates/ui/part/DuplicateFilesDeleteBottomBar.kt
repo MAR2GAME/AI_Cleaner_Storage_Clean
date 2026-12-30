@@ -44,9 +44,4 @@ internal fun DuplicateFilesDeleteBottomBar(
 }
 
 @Composable
-private fun duplicateCleanupButtonText(bytes: Long): String =
-    if (bytes == 0L) {
-        "Clean up 0KB"
-    } else {
-        stringResource(R.string.file_clean_up_size, FormatUtil.formatSize(bytes))
-    }
+private fun duplicateCleanupButtonText(bytes: Long): String = stringResource(R.string.file_clean_up_size, FormatUtil.formatSize(bytes))

@@ -77,7 +77,12 @@ internal object VirusScanReducer {
                         state.currentIcon ?: "@protection",
                 )
             is VirusScanUpdate.AdbRiskChecked -> state.copy(hasAdbRisk = update.hasRisk)
-            is VirusScanUpdate.ThreatFound -> state.withThreats(state.threats + update.threat)
+            is VirusScanUpdate.ThreatFound ->
+                state.copy(
+                    threats = state.threats + update.threat,
+                    appThreatCount = state.appThreatCount + if (update.threat.isFile) 0 else 1,
+                    fileThreatCount = state.fileThreatCount + if (update.threat.isFile) 1 else 0,
+                )
             is VirusScanUpdate.ProgressUpdated ->
                 if (state.isScanning) {
                     state.copy(progressFraction = maxOf(state.progressFraction, update.fraction))

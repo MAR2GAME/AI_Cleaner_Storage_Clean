@@ -49,4 +49,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "AICleanerStorageClean"
 include(":app")
-include(":junkcc")

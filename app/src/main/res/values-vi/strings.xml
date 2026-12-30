@@ -105,6 +105,9 @@
     <string name="lock_all_apps">Khóa tất cả ứng dụng</string>
     <string name="locked_apps">Ứng dụng đã khóa</string>
     <string name="my_apps">Ứng dụng của tôi</string>
+    <string name="unlocked_apps">Ứng dụng đã mở khóa</string>
+    <string name="app_lock_phone_unavailable">Không thể khóa Điện thoại để các chức năng thiết yếu luôn khả dụng.</string>
+    <string name="app_lock_settings_unavailable">Không thể khóa Cài đặt để các chức năng thiết yếu luôn khả dụng.</string>
     <string name="search_app">Tìm ứng dụng</string>
     <string name="please_enter_app_name">Vui lòng nhập tên ứng dụng</string>
     <string name="turn_on_auto_lock">Bật khóa tự động</string>
@@ -308,6 +311,8 @@
     <string name="file_suggestion_battery_desc">Xem thông tin pin điện thoại của bạn</string>
     <string name="file_scanning_screenshots">Đang quét ảnh chụp màn hình...</string>
     <string name="file_scanning_audios">Đang quét âm thanh...</string>
+    <string name="file_play_video">Phát video</string>
+    <string name="file_video_playback_error">Không thể phát video này. Nhấn “Phát” để thử lại.</string>
     <string name="file_scanning_similar_photos">Đang quét ảnh tương tự...</string>
     <string name="file_scanning_photo_privacy">Đang quét quyền riêng tư ảnh...</string>
     <string name="file_scanning_duplicate_files">Đang quét tệp trùng lặp...</string>

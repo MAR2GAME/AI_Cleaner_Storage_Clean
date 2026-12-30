@@ -90,6 +90,9 @@
     <string name="lock_all_apps">Verrouiller toutes les apps</string>
     <string name="locked_apps">Apps verrouillées</string>
     <string name="my_apps">Mes apps</string>
+    <string name="unlocked_apps">Apps déverrouillées</string>
+    <string name="app_lock_phone_unavailable">Le téléphone ne peut pas être verrouillé afin de garder les fonctions essentielles disponibles.</string>
+    <string name="app_lock_settings_unavailable">Les réglages ne peuvent pas être verrouillés afin de garder les fonctions essentielles disponibles.</string>
     <string name="search_app">Rechercher une app</string>
     <string name="please_enter_app_name">Saisissez le nom de l app</string>
     <string name="turn_on_auto_lock">Activer le verrouillage automatique</string>
@@ -304,6 +307,8 @@
     <string name="file_suggestion_battery_desc">Voir les informations sur la batterie du téléphone</string>
     <string name="file_scanning_screenshots">Analyse des captures d’écran...</string>
     <string name="file_scanning_audios">Analyse des fichiers audio...</string>
+    <string name="file_play_video">Lire la vidéo</string>
+    <string name="file_video_playback_error">Impossible de lire cette vidéo. Appuyez sur « Lire » pour réessayer.</string>
     <string name="file_scanning_similar_photos">Analyse des photos similaires...</string>
     <string name="file_scanning_photo_privacy">Analyse de la confidentialité des photos...</string>
     <string name="file_scanning_large_files">Analyse des fichiers volumineux...</string>

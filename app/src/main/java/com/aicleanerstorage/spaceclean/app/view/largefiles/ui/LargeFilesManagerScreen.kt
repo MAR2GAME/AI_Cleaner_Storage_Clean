@@ -1,10 +1,10 @@
-﻿package com.aicleanerstorage.spaceclean.app.view.largefiles.ui
+package com.aicleanerstorage.spaceclean.app.view.largefiles.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -30,8 +30,8 @@ fun LargeFilesManagerScreen(
     onAction: (FilePageAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scrollStates = remember { mutableMapOf<Int, ScrollState>() }
-    val scrollState = scrollStates.getOrPut(state.selectedTabIndex) { ScrollState(0) }
+    val listStates = remember { mutableMapOf<Int, LazyListState>() }
+    val listState = listStates.getOrPut(state.selectedTabIndex) { LazyListState() }
     val visibleItems = state.visibleListItems
     val isDetailMode = state.detailStartIndex != null
     BackHandler { onAction(FilePageAction.BackClicked) }
@@ -80,7 +80,7 @@ fun LargeFilesManagerScreen(
                         selectedTabIndex = state.selectedTabIndex,
                         selectedIds = state.selectedIds,
                         allSelected = state.allSelected,
-                        scrollState = scrollState,
+                        listState = listState,
                         style = FileListDisplayStyle.Default,
                         onTabSelected = { onAction(FilePageAction.TabChangeRequested(it)) },
                         onToggleAll = { onAction(FilePageAction.VisibleItemsToggled) },

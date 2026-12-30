@@ -2,7 +2,8 @@ package com.aicleanerstorage.spaceclean.app.view.splash.ui.effect
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,9 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import com.aicleanerstorage.spaceclean.app.view.splash.interaction.SplashAction
-import com.aicleanerstorage.spaceclean.app.view.splash.interaction.SplashStage
+import com.aicleanerstorage.spaceclean.app.view.splash.interaction.SplashProgressStage
 import com.aicleanerstorage.spaceclean.app.view.splash.interaction.SplashUiState
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
@@ -22,86 +22,60 @@ internal fun rememberSplashProgressEffect(
     state: SplashUiState,
     onAction: (SplashAction) -> Unit,
 ): Animatable<Float, AnimationVector1D> {
-    val progressAnim = remember { Animatable(0f) }
-    var visualReadyDispatched by remember { mutableStateOf(false) }
-    var visualFinished by remember { mutableStateOf(false) }
+    val progress = remember { Animatable(0f) }
+    var completionReported by remember { mutableStateOf(false) }
     val latestOnAction by rememberUpdatedState(onAction)
-
-    LaunchedEffect(
-        state.paused,
-        state.finishRequested,
-        state.stage,
-        visualReadyDispatched,
-        visualFinished,
-    ) {
-        if (visualFinished) return@LaunchedEffect
-        val targetProgress = state.stage.targetProgress
-        if (state.paused) return@LaunchedEffect
-        if (progressAnim.value < targetProgress) {
-            progressAnim.animateTo(
-                targetValue = targetProgress,
-                animationSpec =
-                    tween(
-                        durationMillis =
-                            remainingDurationMillis(
-                                current = progressAnim.value,
-                                start = state.stage.startProgress,
-                                target = targetProgress,
-                                durationMillis = state.stage.durationMillis,
-                            ),
-                        easing = FastOutSlowInEasing,
-                    ),
+    val interactive = rememberSplashInteractive()
+    LaunchedEffect(state.stage, state.paused, interactive) {
+        if (!interactive || state.paused) return@LaunchedEffect
+        val stage = state.stage
+        if (stage != SplashProgressStage.Complete && progress.value < INITIAL_PROGRESS) {
+            val remainingMillis =
+                (INITIAL_PROGRESS_MILLIS * (1f - progress.value / INITIAL_PROGRESS)).roundToInt()
+            progress.animateTo(
+                targetValue = INITIAL_PROGRESS,
+                animationSpec = tween(remainingMillis.coerceAtLeast(1), easing = LinearEasing),
             )
         }
-        if (state.stage == SplashStage.Preparing && !visualReadyDispatched) {
-            visualReadyDispatched = true
-            latestOnAction(SplashAction.VisualPreparationCompleted)
+        if (progress.value < stage.limit) {
+            progress.animateTo(
+                targetValue = stage.limit,
+                animationSpec = tween(stage.durationMillis, easing = LinearOutSlowInEasing),
+            )
         }
-        if (state.stage != SplashStage.Finishing || !state.finishRequested) {
-            return@LaunchedEffect
+        if (stage == SplashProgressStage.Complete &&
+            progress.value >= stage.limit &&
+            !completionReported
+        ) {
+            completionReported = true
+            latestOnAction(SplashAction.ProgressAnimationCompleted)
         }
-        delay(STARTUP_FINISH_HOLD_MS)
-        visualFinished = true
-        latestOnAction(SplashAction.VisualFinished)
     }
-    return progressAnim
+    return progress
 }
 
-private const val STARTUP_FINISH_HOLD_MS = 300L
+private const val INITIAL_PROGRESS = 0.12f
 
-private val SplashStage.targetProgress: Float
+private const val INITIAL_PROGRESS_MILLIS = 400
+
+private val SplashProgressStage.limit: Float
     get() =
         when (this) {
-            SplashStage.Preparing -> 0.25f
-            SplashStage.Finishing,
-            SplashStage.Completed,
-            -> 1f
+            SplashProgressStage.NotificationPermission -> 0.15f
+            SplashProgressStage.ConsentInfo -> 0.60f
+            SplashProgressStage.ConsentForm -> 0.70f
+            SplashProgressStage.Preparing -> 0.90f
+            SplashProgressStage.AdPending -> 0.95f
+            SplashProgressStage.Complete -> 1f
         }
 
-private val SplashStage.startProgress: Float
+private val SplashProgressStage.durationMillis: Int
     get() =
         when (this) {
-            SplashStage.Preparing -> 0f
-            SplashStage.Finishing -> 0.25f
-            SplashStage.Completed -> 1f
+            SplashProgressStage.NotificationPermission -> 1_800
+            SplashProgressStage.ConsentInfo -> 4_800
+            SplashProgressStage.ConsentForm -> 4_000
+            SplashProgressStage.Preparing -> 2_500
+            SplashProgressStage.AdPending -> 3_500
+            SplashProgressStage.Complete -> 200
         }
-
-private val SplashStage.durationMillis: Int
-    get() =
-        when (this) {
-            SplashStage.Preparing -> 700
-            SplashStage.Finishing -> 1_500
-            SplashStage.Completed -> 1
-        }
-
-private fun remainingDurationMillis(
-    current: Float,
-    start: Float,
-    target: Float,
-    durationMillis: Int,
-): Int {
-    val totalDistance = target - start
-    if (totalDistance <= 0f) return durationMillis
-    val remainingRatio = ((target - current) / totalDistance).coerceIn(0f, 1f)
-    return (durationMillis * remainingRatio).roundToInt().coerceAtLeast(1)
-}

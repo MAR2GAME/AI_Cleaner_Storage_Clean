@@ -1,6 +1,7 @@
 package com.aicleanerstorage.spaceclean.app.view.common.files.interaction
 
 import com.aicleanerstorage.spaceclean.base.util.FormatUtil
+import com.aicleanerstorage.spaceclean.domain.model.files.FileKind
 import com.aicleanerstorage.spaceclean.domain.model.files.ManagedFileModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -27,7 +28,8 @@ data class FileImageDisplayItem(
     val meta: String,
     val sizeLabel: String,
     val paletteIndex: Int,
-    val uri: String?,
+    val uri: String,
+    val kind: FileKind,
     val bucketName: String?,
     val path: String?,
     val bestPhoto: Boolean = false,
@@ -64,6 +66,14 @@ data class FileListDisplayItem(
 )
 
 sealed interface FileDetailDisplayPreview {
+    data class AudioPreview(
+        val item: FileImageDisplayItem,
+    ) : FileDetailDisplayPreview
+
+    data class VideoPreview(
+        val item: FileImageDisplayItem,
+    ) : FileDetailDisplayPreview
+
     data class MediaPreview(
         val item: FileImageDisplayItem,
     ) : FileDetailDisplayPreview
@@ -87,7 +97,12 @@ fun FileImageDisplayItem.toFileDetailDisplayItem(): FileDetailDisplayItem =
         name = name,
         meta = meta,
         sizeLabel = sizeLabel,
-        preview = FileDetailDisplayPreview.MediaPreview(this),
+        preview =
+            when (kind) {
+                FileKind.Audio -> FileDetailDisplayPreview.AudioPreview(this)
+                FileKind.Video -> FileDetailDisplayPreview.VideoPreview(this)
+                else -> FileDetailDisplayPreview.MediaPreview(this)
+            },
     )
 
 fun FileListDisplayItem.toFileDetailDisplayItem(): FileDetailDisplayItem =
@@ -111,6 +126,7 @@ fun managedFileModelToImageDisplayItem(
         sizeLabel = FormatUtil.formatSize(file.sizeBytes),
         paletteIndex = id - 1,
         uri = file.uri,
+        kind = file.kind,
         bucketName = file.bucketName,
         path = file.path,
         bestPhoto = bestPhoto,
@@ -143,21 +159,45 @@ fun buildMediaTabs(
     }
 }
 
+/** 列表页一次性构建好的展示投影：行数据与 tab 摘要。 */
+internal data class FileListProjection(
+    val items: List<FileListDisplayItem>,
+    val tabs: List<FileManagerTabDisplayItem>,
+)
+
+/**
+ * 在后台线程构建列表行与 tab 摘要。
+ *
+ * 列表可能包含上千条文档，逐条格式化日期与大小开销不小；放在主线程会在
+ * 扫描结束时占住帧，让正在播放的扫描动画停住。
+ */
+internal fun buildFileListProjection(
+    items: List<IndexedFileItem>,
+    iconKind: FileListIconKind,
+): FileListProjection {
+    val displayItems = items.map { managedFileToListDisplayItem(it.id, it.file, iconKind) }
+    val filesById = items.associate { it.id to it.file }
+    val tabs =
+        listOf("All", "Download", "Other").map { title ->
+            val files = filterFileManagerListItems(title, displayItems).mapNotNull { filesById[it.id] }
+            FileManagerTabDisplayItem(title, totalSizeLabel(files))
+        }
+    return FileListProjection(displayItems, tabs)
+}
+
 fun buildListTabs(
     items: List<IndexedFileItem>,
     iconKind: FileListIconKind,
-): List<FileManagerTabDisplayItem> {
-    val displayItems = items.map { managedFileToListDisplayItem(it.id, it.file, iconKind) }
-    val filesById = items.associate { it.id to it.file }
-    return listOf("All", "Download", "Other").map { title ->
-        val files = filterFileManagerListItems(title, displayItems).mapNotNull { filesById[it.id] }
-        FileManagerTabDisplayItem(title, totalSizeLabel(files))
+): List<FileManagerTabDisplayItem> = buildFileListProjection(items, iconKind).tabs
+
+private val fileDateFormatter =
+    object : ThreadLocal<SimpleDateFormat>() {
+        override fun initialValue(): SimpleDateFormat = SimpleDateFormat("yyyy.MM.dd HH:mm:ss", Locale.US)
     }
-}
 
 fun formatManagedFileDate(modifiedSeconds: Long): String {
     val millis = if (modifiedSeconds > 9_999_999_999L) modifiedSeconds else modifiedSeconds * 1000L
-    return SimpleDateFormat("yyyy.MM.dd HH:mm:ss", Locale.US).format(Date(millis))
+    return fileDateFormatter.get()!!.format(Date(millis))
 }
 
 fun managedFileMeta(file: ManagedFileModel): String =

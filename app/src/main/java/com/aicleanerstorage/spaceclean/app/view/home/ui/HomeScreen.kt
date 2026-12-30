@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -74,39 +75,52 @@ fun HomeScreen(
                         .fillMaxSize()
                         .padding(paddingValues)
                         .stableStatusBarsPadding()
-                        .stableNavigationBarsPadding()
-                        .padding(horizontal = CleanXPagePadding),
+                        .stableNavigationBarsPadding(),
             ) {
-                HomeHeader(
-                    onSettingsClick = { onAction(HomeAction.NavigationRequested(AppDestination.Settings)) },
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                HomeTabBar(
-                    tabs = tabs.map { it.label },
-                    selectedIndex = pagerState.currentPage,
-                    onSelected = onTabSelected,
-                )
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = CleanXPagePadding),
+                ) {
+                    HomeHeader(
+                        onSettingsClick = { onAction(HomeAction.NavigationRequested(AppDestination.Settings)) },
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    HomeTabBar(
+                        tabs = tabs.map { it.label },
+                        selectedIndex = pagerState.currentPage,
+                        onSelected = onTabSelected,
+                    )
+                }
                 Spacer(modifier = Modifier.height(19.dp))
                 HorizontalPager(
                     state = pagerState,
                     beyondViewportPageCount = 2,
                     modifier = Modifier.fillMaxSize(),
                 ) { page ->
-                    when (page) {
-                        0 ->
-                            HomeTabContent(
-                                summaryState = summaryState,
-                                onFeatureClick = ::openFeature,
-                            )
-                        1 ->
-                            FilesManagerTabContent(
-                                onFeatureClick = ::openFeature,
-                            )
-                        2 ->
-                            ToolBoxTabContent(
-                                summaryState = summaryState,
-                                onFeatureClick = ::openFeature,
-                            )
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = CleanXPagePadding),
+                    ) {
+                        when (page) {
+                            0 ->
+                                HomeTabContent(
+                                    summaryState = summaryState,
+                                    onFeatureClick = ::openFeature,
+                                )
+                            1 ->
+                                FilesManagerTabContent(
+                                    onFeatureClick = ::openFeature,
+                                )
+                            2 ->
+                                ToolBoxTabContent(
+                                    summaryState = summaryState,
+                                    onFeatureClick = ::openFeature,
+                                )
+                        }
                     }
                 }
             }

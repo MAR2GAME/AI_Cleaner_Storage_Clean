@@ -267,6 +267,8 @@
     <string name="file_scanning_screenshots">正在扫描截图...</string>
     <string name="file_scanning_videos">正在扫描视频...</string>
     <string name="file_scanning_audios">正在扫描音频...</string>
+    <string name="file_play_video">播放视频</string>
+    <string name="file_video_playback_error">无法播放此视频，请点击播放重试。</string>
     <string name="file_scanning_similar_photos">正在扫描相似照片...</string>
     <string name="file_scanning_photo_privacy">正在扫描照片隐私...</string>
     <string name="file_scanning_large_files">正在扫描大文件...</string>
@@ -493,6 +495,9 @@
     <string name="lock_all_apps">锁定所有应用</string>
     <string name="locked_apps">已锁定应用</string>
     <string name="my_apps">我的应用</string>
+    <string name="unlocked_apps">未锁定应用</string>
+    <string name="app_lock_phone_unavailable">Phone cannot be locked to keep essential functions available.</string>
+    <string name="app_lock_settings_unavailable">Settings cannot be locked to keep essential functions available.</string>
     <string name="search_app">搜索应用</string>
     <string name="please_enter_app_name">请输入应用名称</string>
     <string name="turn_on_auto_lock">开启自动锁定</string>

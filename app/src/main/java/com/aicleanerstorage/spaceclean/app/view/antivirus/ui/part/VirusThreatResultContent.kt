@@ -3,15 +3,15 @@ package com.aicleanerstorage.spaceclean.app.view.antivirus.ui.part
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,38 +42,42 @@ internal fun VirusThreatResultContent(
                     .offset(y = 176.dp),
         )
 
-        Column(
+        LazyColumn(
             modifier =
                 Modifier
                     .align(Alignment.TopCenter)
                     .offset(y = 292.dp)
                     .width(343.dp)
-                    .height(520.dp)
-                    .verticalScroll(rememberScrollState()),
+                    .height(520.dp),
+            contentPadding = PaddingValues(bottom = 4.dp),
         ) {
             if (uiState.hasAdbRisk) {
-                VirusRiskCard(
-                    title = stringResource(R.string.usb_debugging_enabled),
-                    description = stringResource(R.string.adb_hint),
-                    riskLabelRes = R.string.medium_risk,
-                    riskColor = VirusResultMedium,
-                    height = 154.dp,
-                    bodyHeight = 86.dp,
-                    bodyStartPadding = 12.dp,
-                    descriptionMaxLines = 3,
-                    onSolve = onSolveAdbRisk,
-                    bodyIcon = {
-                        Image(
-                            painter = painterResource(R.drawable.ic_virus_result_usb_figma),
-                            contentDescription = null,
-                            modifier = Modifier.size(44.dp),
-                        )
-                    },
-                )
-                if (uiState.threats.isNotEmpty()) Spacer(modifier = Modifier.height(20.dp))
+                item(key = "virus-adb-risk") {
+                    VirusRiskCard(
+                        title = stringResource(R.string.usb_debugging_enabled),
+                        description = stringResource(R.string.adb_hint),
+                        riskLabelRes = R.string.medium_risk,
+                        riskColor = VirusResultMedium,
+                        height = 154.dp,
+                        bodyHeight = 86.dp,
+                        bodyStartPadding = 12.dp,
+                        descriptionMaxLines = 3,
+                        onSolve = onSolveAdbRisk,
+                        bodyIcon = {
+                            Image(
+                                painter = painterResource(R.drawable.ic_virus_result_usb_figma),
+                                contentDescription = null,
+                                modifier = Modifier.size(44.dp),
+                            )
+                        },
+                    )
+                    if (uiState.threats.isNotEmpty()) Spacer(modifier = Modifier.height(20.dp))
+                }
             }
-
-            uiState.threats.forEachIndexed { index, threat ->
+            itemsIndexed(
+                items = uiState.threats,
+                key = { index, threat -> "virus-threat-$index-${threat.id}" },
+            ) { index, threat ->
                 VirusRiskCard(
                     title = threat.title.ifBlank { stringResource(R.string.threat_file) },
                     description = threat.description.ifBlank { stringResource(R.string.high_risk) },

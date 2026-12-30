@@ -10,59 +10,39 @@ class SplashReducerTest {
     private val destination = AppDestination.Main()
 
     @Test
-    fun `preparation moves to finishing only once`() {
-        val first =
-            SplashReducer.reduce(SplashUiState(), SplashAction.VisualPreparationCompleted, destination)
+    fun `progress stage follows startup steps`() {
+        val stage = SplashProgressStage.ConsentForm
 
-        assertEquals(SplashStage.Finishing, first.state.stage)
-        assertTrue(first.events.isEmpty())
-
-        val second =
-            SplashReducer.reduce(first.state, SplashAction.VisualPreparationCompleted, destination)
-
-        assertEquals(first.state, second.state)
-        assertTrue(second.events.isEmpty())
-    }
-
-    @Test
-    fun `finish completes the flow and emits navigate`() {
         val transition =
             SplashReducer.reduce(
-                SplashUiState(stage = SplashStage.Finishing),
-                SplashAction.VisualFinished,
+                SplashUiState(),
+                SplashAction.ProgressStageChanged(stage),
                 destination,
             )
 
-        assertEquals(SplashStage.Completed, transition.state.stage)
-        assertEquals(listOf(SplashEvent.Navigate(destination)), transition.events)
-    }
-
-    @Test
-    fun `finish before preparation is ignored`() {
-        val transition = SplashReducer.reduce(SplashUiState(), SplashAction.VisualFinished, destination)
-
-        assertEquals(SplashUiState(), transition.state)
+        assertEquals(stage, transition.state.stage)
         assertTrue(transition.events.isEmpty())
     }
 
     @Test
-    fun `completed ignores every action`() {
-        val completed = SplashUiState(stage = SplashStage.Completed)
-        val actions =
-            listOf(
-                SplashAction.VisualPreparationCompleted,
-                SplashAction.VisualFinished,
-                SplashAction.TermsClicked,
-                SplashAction.PrivacyClicked,
-                SplashAction.PermissionPauseChanged(true),
-                SplashAction.ExternalLinkStateChanged(true),
-            )
+    fun `startup finish emits navigate once the progress is complete`() {
+        val completed = SplashUiState(stage = SplashProgressStage.Complete)
 
-        actions.forEach { action ->
-            val transition = SplashReducer.reduce(completed, action, destination)
-            assertEquals(completed, transition.state)
-            assertTrue(transition.events.isEmpty())
-        }
+        val transition = SplashReducer.reduce(completed, SplashAction.StartupFinished, destination)
+
+        assertEquals(completed, transition.state)
+        assertEquals(listOf(SplashEvent.Navigate(destination)), transition.events)
+    }
+
+    @Test
+    fun `progress animation completion does not navigate by itself`() {
+        val completed = SplashUiState(stage = SplashProgressStage.Complete)
+
+        val transition =
+            SplashReducer.reduce(completed, SplashAction.ProgressAnimationCompleted, destination)
+
+        assertEquals(completed, transition.state)
+        assertTrue(transition.events.isEmpty())
     }
 
     @Test
@@ -71,7 +51,7 @@ class SplashReducerTest {
             SplashReducer.reduce(SplashUiState(), SplashAction.PermissionPauseChanged(true), destination)
 
         assertTrue(paused.state.paused)
-        assertEquals(SplashStage.Preparing, paused.state.stage)
+        assertEquals(SplashProgressStage.NotificationPermission, paused.state.stage)
 
         val resumed =
             SplashReducer.reduce(paused.state, SplashAction.PermissionPauseChanged(false), destination)

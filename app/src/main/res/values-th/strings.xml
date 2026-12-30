@@ -90,6 +90,9 @@
     <string name="lock_all_apps">ล็อกแอปทั้งหมด</string>
     <string name="locked_apps">แอปที่ล็อก</string>
     <string name="my_apps">แอปของฉัน</string>
+    <string name="unlocked_apps">แอปที่ปลดล็อก</string>
+    <string name="app_lock_phone_unavailable">ไม่สามารถล็อกโทรศัพท์ได้ เพื่อให้ฟังก์ชันสำคัญพร้อมใช้งาน</string>
+    <string name="app_lock_settings_unavailable">ไม่สามารถล็อกการตั้งค่าได้ เพื่อให้ฟังก์ชันสำคัญพร้อมใช้งาน</string>
     <string name="search_app">ค้นหาแอป</string>
     <string name="please_enter_app_name">โปรดป้อนชื่อแอป</string>
     <string name="turn_on_auto_lock">เปิดล็อกอัตโนมัติ</string>
@@ -304,6 +307,8 @@
     <string name="file_suggestion_battery_desc">ดูข้อมูลแบตเตอรี่โทรศัพท์ของคุณ</string>
     <string name="file_scanning_screenshots">กำลังสแกนภาพหน้าจอ...</string>
     <string name="file_scanning_audios">กำลังสแกนไฟล์เสียง...</string>
+    <string name="file_play_video">เล่นวิดีโอ</string>
+    <string name="file_video_playback_error">ไม่สามารถเล่นวิดีโอนี้ได้ แตะ “เล่น” เพื่อลองอีกครั้ง</string>
     <string name="file_scanning_similar_photos">กำลังสแกนรูปภาพที่คล้ายกัน...</string>
     <string name="file_scanning_photo_privacy">กำลังสแกนความเป็นส่วนตัวของรูปภาพ...</string>
     <string name="file_scanning_large_files">กำลังสแกนไฟล์ขนาดใหญ่...</string>

@@ -6,8 +6,6 @@ import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileIma
 data class FileManagerPhotoPrivacyParams(
     val groups: List<FileImageDateGroupDisplayItem>,
     val selectedIds: Set<Int>,
-    val allSelected: Boolean,
-    val onToggleAll: () -> Unit,
     val onToggleGroup: (Set<Int>) -> Unit,
     val onSelect: (Int) -> Unit,
 )

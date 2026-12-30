@@ -8,6 +8,7 @@
         "*"
       ],
       "Route": "/junkClean",
+      "Icon": "custom_1",
       "Languages": {
         "es": {
           "title": "¿Necesitas recuperar 2,1 GB?",
@@ -24,6 +25,7 @@
         "*"
       ],
       "Route": "/junkClean",
+      "Icon": "custom_1",
       "Languages": {
         "es": {
           "title": "¿1,6 GB de archivos basura?",
@@ -40,6 +42,7 @@
         "*"
       ],
       "Route": "/junkClean",
+      "Icon": "custom_1",
       "Languages": {
         "es": {
           "title": "¿El almacenamiento casi lleno?",
@@ -56,6 +59,7 @@
         "*"
       ],
       "Route": "/junkClean",
+      "Icon": "custom_1",
       "Languages": {
         "es": {
           "title": "¿842 MB listos para borrar?",
@@ -72,6 +76,7 @@
         "*"
       ],
       "Route": "/junkClean",
+      "Icon": "custom_1",
       "Languages": {
         "es": {
           "title": "¿Tu teléfono va más lento?",
@@ -88,6 +93,7 @@
         "*"
       ],
       "Route": "/junkClean",
+      "Icon": "custom_1",
       "Languages": {
         "es": {
           "title": "¿Solo queda un 9% de espacio?",
@@ -104,6 +110,7 @@
         "*"
       ],
       "Route": "/junkClean",
+      "Icon": "custom_1",
       "Languages": {
         "es": {
           "title": "¿Se encontraron 3248 archivos basura?",
@@ -120,6 +127,7 @@
         "*"
       ],
       "Route": "/junkClean",
+      "Icon": "custom_1",
       "Languages": {
         "es": {
           "title": "¿Necesitas espacio para nuevas fotos?",
@@ -136,6 +144,7 @@
         "*"
       ],
       "Route": "/junkClean",
+      "Icon": "custom_1",
       "Languages": {
         "es": {
           "title": "¿Por qué desaparece el almacenamiento?",
@@ -152,6 +161,7 @@
         "*"
       ],
       "Route": "/junkClean",
+      "Icon": "custom_1",
       "Languages": {
         "es": {
           "title": "¿A 2 toques de más espacio?",
@@ -168,6 +178,7 @@
         "*"
       ],
       "Route": "/virusAnti",
+      "Icon": "custom_2",
       "Languages": {
         "es": {
           "title": "¿2 apps para revisar?",
@@ -184,6 +195,7 @@
         "*"
       ],
       "Route": "/virusAnti",
+      "Icon": "custom_2",
       "Languages": {
         "es": {
           "title": "¿No te convence una app nueva?",
@@ -200,6 +212,7 @@
         "*"
       ],
       "Route": "/virusAnti",
+      "Icon": "custom_2",
       "Languages": {
         "es": {
           "title": "¿Necesitas una revisión de seguridad?",
@@ -216,6 +229,7 @@
         "*"
       ],
       "Route": "/virusAnti",
+      "Icon": "custom_2",
       "Languages": {
         "es": {
           "title": "¿1 app se está comportando raro?",
@@ -232,6 +246,7 @@
         "*"
       ],
       "Route": "/virusAnti",
+      "Icon": "custom_2",
       "Languages": {
         "es": {
           "title": "¿Podría haber una amenaza oculta?",
@@ -248,6 +263,7 @@
         "*"
       ],
       "Route": "/virusAnti",
+      "Icon": "custom_2",
       "Languages": {
         "es": {
           "title": "¿3 alertas de riesgo pendientes?",
@@ -264,6 +280,7 @@
         "*"
       ],
       "Route": "/virusAnti",
+      "Icon": "custom_2",
       "Languages": {
         "es": {
           "title": "¿Quieres quedarte más tranquilo?",
@@ -280,6 +297,7 @@
         "*"
       ],
       "Route": "/virusAnti",
+      "Icon": "custom_2",
       "Languages": {
         "es": {
           "title": "¿Tu teléfono está bien protegido?",
@@ -296,6 +314,7 @@
         "*"
       ],
       "Route": "/virusAnti",
+      "Icon": "custom_2",
       "Languages": {
         "es": {
           "title": "¿Descargaste una app sospechosa?",
@@ -312,6 +331,7 @@
         "*"
       ],
       "Route": "/virusAnti",
+      "Icon": "custom_2",
       "Languages": {
         "es": {
           "title": "¿5 días desde tu último escaneo?",
@@ -328,6 +348,7 @@
         "*"
       ],
       "Route": "/appLock",
+      "Icon": "custom_3",
       "Languages": {
         "es": {
           "title": "¿Necesitas más privacidad?",
@@ -344,6 +365,7 @@
         "*"
       ],
       "Route": "/appLock",
+      "Icon": "custom_3",
       "Languages": {
         "es": {
           "title": "¿3 apps privadas sin proteger?",
@@ -360,6 +382,7 @@
         "*"
       ],
       "Route": "/appLock",
+      "Icon": "custom_3",
       "Languages": {
         "es": {
           "title": "¿Sueles prestar tu teléfono?",
@@ -376,6 +399,7 @@
         "*"
       ],
       "Route": "/appLock",
+      "Icon": "custom_3",
       "Languages": {
         "es": {
           "title": "¿Quieres mantener privados tus mensajes?",
@@ -392,6 +416,7 @@
         "*"
       ],
       "Route": "/appLock",
+      "Icon": "custom_3",
       "Languages": {
         "es": {
           "title": "¿Vas a compartir tu teléfono hoy?",
@@ -408,6 +433,7 @@
         "*"
       ],
       "Route": "/appLock",
+      "Icon": "custom_3",
       "Languages": {
         "es": {
           "title": "¿A 2 toques de más privacidad?",
@@ -424,6 +450,7 @@
         "*"
       ],
       "Route": "/appLock",
+      "Icon": "custom_3",
       "Languages": {
         "es": {
           "title": "¿Todo sigue desbloqueado?",
@@ -440,6 +467,7 @@
         "*"
       ],
       "Route": "/appLock",
+      "Icon": "custom_3",
       "Languages": {
         "es": {
           "title": "¿Necesitas un poco más de control?",
@@ -456,6 +484,7 @@
         "*"
       ],
       "Route": "/appLock",
+      "Icon": "custom_3",
       "Languages": {
         "es": {
           "title": "¿Dejas tu teléfono sin bloqueo?",
@@ -472,6 +501,7 @@
         "*"
       ],
       "Route": "/appLock",
+      "Icon": "custom_3",
       "Languages": {
         "es": {
           "title": "¿Quieres una cosa menos de qué preocuparte?",
@@ -488,6 +518,7 @@
         "*"
       ],
       "Route": "/managePhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿842 fotos en tu teléfono?",
@@ -504,6 +535,7 @@
         "*"
       ],
       "Route": "/managePhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Necesitas espacio para nuevas fotos?",
@@ -520,6 +552,7 @@
         "*"
       ],
       "Route": "/managePhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Tu galería se está llenando?",
@@ -536,6 +569,7 @@
         "*"
       ],
       "Route": "/managePhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿1,3 GB en fotos?",
@@ -552,6 +586,7 @@
         "*"
       ],
       "Route": "/managePhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Demasiadas capturas guardadas?",
@@ -568,6 +603,7 @@
         "*"
       ],
       "Route": "/managePhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿276 fotos del mes pasado?",
@@ -584,6 +620,7 @@
         "*"
       ],
       "Route": "/managePhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Te preguntas en qué se fue el espacio?",
@@ -600,6 +637,7 @@
         "*"
       ],
       "Route": "/managePhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Las fotos antiguas siguen ocupando espacio?",
@@ -616,6 +654,7 @@
         "*"
       ],
       "Route": "/managePhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Tu galería necesita una limpieza?",
@@ -632,6 +671,7 @@
         "*"
       ],
       "Route": "/managePhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿58 fotos grandes encontradas?",
@@ -648,6 +688,7 @@
         "*"
       ],
       "Route": "/manageVideos",
+      "Icon": "custom_5",
       "Languages": {
         "es": {
           "title": "¿6 videos grandes ocupando espacio?",
@@ -664,6 +705,7 @@
         "*"
       ],
       "Route": "/manageVideos",
+      "Icon": "custom_5",
       "Languages": {
         "es": {
           "title": "¿Te queda poco almacenamiento?",
@@ -680,6 +722,7 @@
         "*"
       ],
       "Route": "/manageVideos",
+      "Icon": "custom_5",
       "Languages": {
         "es": {
           "title": "¿3,8 GB en videos?",
@@ -696,6 +739,7 @@
         "*"
       ],
       "Route": "/manageVideos",
+      "Icon": "custom_5",
       "Languages": {
         "es": {
           "title": "¿14 videos de más de 100 MB?",
@@ -712,6 +756,7 @@
         "*"
       ],
       "Route": "/manageVideos",
+      "Icon": "custom_5",
       "Languages": {
         "es": {
           "title": "¿Necesitas espacio rápido?",
@@ -728,6 +773,7 @@
         "*"
       ],
       "Route": "/manageVideos",
+      "Icon": "custom_5",
       "Languages": {
         "es": {
           "title": "¿Aún guardas descargas antiguas?",
@@ -744,6 +790,7 @@
         "*"
       ],
       "Route": "/manageVideos",
+      "Icon": "custom_5",
       "Languages": {
         "es": {
           "title": "¿Tu carrete pesa demasiado?",
@@ -760,6 +807,7 @@
         "*"
       ],
       "Route": "/manageVideos",
+      "Icon": "custom_5",
       "Languages": {
         "es": {
           "title": "¿2,4 GB que quizá no extrañes?",
@@ -776,6 +824,7 @@
         "*"
       ],
       "Route": "/manageVideos",
+      "Icon": "custom_5",
       "Languages": {
         "es": {
           "title": "¿Por qué está tan justo el almacenamiento?",
@@ -792,6 +841,7 @@
         "*"
       ],
       "Route": "/manageVideos",
+      "Icon": "custom_5",
       "Languages": {
         "es": {
           "title": "¿9 videos largos encontrados?",
@@ -808,6 +858,7 @@
         "*"
       ],
       "Route": "/manageSimilarPhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿127 fotos similares?",
@@ -824,6 +875,7 @@
         "*"
       ],
       "Route": "/manageSimilarPhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Demasiadas fotos casi iguales?",
@@ -840,6 +892,7 @@
         "*"
       ],
       "Route": "/manageSimilarPhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Quieres una galería más limpia?",
@@ -856,6 +909,7 @@
         "*"
       ],
       "Route": "/manageSimilarPhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿42 selfies duplicadas?",
@@ -872,6 +926,7 @@
         "*"
       ],
       "Route": "/manageSimilarPhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Siguen ahí las fotos en ráfaga?",
@@ -888,6 +943,7 @@
         "*"
       ],
       "Route": "/manageSimilarPhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Te cuesta elegir?",
@@ -904,6 +960,7 @@
         "*"
       ],
       "Route": "/manageSimilarPhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿89 fotos repetidas ocupando espacio?",
@@ -920,6 +977,7 @@
         "*"
       ],
       "Route": "/manageSimilarPhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Por qué hay tantas fotos parecidas?",
@@ -936,6 +994,7 @@
         "*"
       ],
       "Route": "/manageSimilarPhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿A 3 toques de una galería más limpia?",
@@ -952,6 +1011,7 @@
         "*"
       ],
       "Route": "/manageSimilarPhotos",
+      "Icon": "custom_4",
       "Languages": {
         "es": {
           "title": "¿Demasiadas versiones de la misma foto?",
@@ -968,6 +1028,7 @@
         "*"
       ],
       "Route": "/appUsage",
+      "Icon": "custom_6",
       "Languages": {
         "es": {
           "title": "3 apps se llevaron la mayor parte de tu tiempo",
@@ -984,6 +1045,7 @@
         "*"
       ],
       "Route": "/appUsage",
+      "Icon": "custom_6",
       "Languages": {
         "es": {
           "title": "¿Te preguntas a dónde se fue tu tiempo?",
@@ -1000,6 +1062,7 @@
         "*"
       ],
       "Route": "/appUsage",
+      "Icon": "custom_6",
       "Languages": {
         "es": {
           "title": "¿Una sola app se está quedando con tu día?",
@@ -1016,6 +1079,7 @@
         "*"
       ],
       "Route": "/appUsage",
+      "Icon": "custom_6",
       "Languages": {
         "es": {
           "title": "¿4 horas en una sola app?",
@@ -1032,6 +1096,7 @@
         "*"
       ],
       "Route": "/appUsage",
+      "Icon": "custom_6",
       "Languages": {
         "es": {
           "title": "¿Quieres ver la realidad de tu uso?",
@@ -1048,6 +1113,7 @@
         "*"
       ],
       "Route": "/appUsage",
+      "Icon": "custom_6",
       "Languages": {
         "es": {
           "title": "¿Qué app abres más veces?",
@@ -1064,6 +1130,7 @@
         "*"
       ],
       "Route": "/appUsage",
+      "Icon": "custom_6",
       "Languages": {
         "es": {
           "title": "¿Más tiempo de pantalla de lo normal?",
@@ -1080,6 +1147,7 @@
         "*"
       ],
       "Route": "/appUsage",
+      "Icon": "custom_6",
       "Languages": {
         "es": {
           "title": "¿27 aperturas de apps hoy?",
@@ -1096,6 +1164,7 @@
         "*"
       ],
       "Route": "/appUsage",
+      "Icon": "custom_6",
       "Languages": {
         "es": {
           "title": "¿Tienes curiosidad por tus hábitos diarios?",
@@ -1112,6 +1181,7 @@
         "*"
       ],
       "Route": "/appUsage",
+      "Icon": "custom_6",
       "Languages": {
         "es": {
           "title": "¿Quieres controlar mejor tu tiempo en pantalla?",
@@ -1128,6 +1198,7 @@
         "*"
       ],
       "Route": "/notificationClean",
+      "Icon": "custom_8",
       "Languages": {
         "es": {
           "title": "¿24 notificaciones esperando?",
@@ -1144,6 +1215,7 @@
         "*"
       ],
       "Route": "/notificationClean",
+      "Icon": "custom_8",
       "Languages": {
         "es": {
           "title": "¿Se acumulan demasiadas alertas?",
@@ -1160,6 +1232,7 @@
         "*"
       ],
       "Route": "/notificationClean",
+      "Icon": "custom_8",
       "Languages": {
         "es": {
           "title": "¿Tu barra de notificaciones es un caos?",
@@ -1176,6 +1249,7 @@
         "*"
       ],
       "Route": "/notificationClean",
+      "Icon": "custom_8",
       "Languages": {
         "es": {
           "title": "¿37 alertas sin abrir?",
@@ -1192,6 +1266,7 @@
         "*"
       ],
       "Route": "/notificationClean",
+      "Icon": "custom_8",
       "Languages": {
         "es": {
           "title": "¿Quieres un panel de notificaciones más limpio?",
@@ -1208,6 +1283,7 @@
         "*"
       ],
       "Route": "/notificationClean",
+      "Icon": "custom_8",
       "Languages": {
         "es": {
           "title": "¿Por qué hay tantas notificaciones?",
@@ -1224,6 +1300,7 @@
         "*"
       ],
       "Route": "/notificationClean",
+      "Icon": "custom_8",
       "Languages": {
         "es": {
           "title": "¿18 alertas antiguas siguen ahí?",
@@ -1240,6 +1317,7 @@
         "*"
       ],
       "Route": "/notificationClean",
+      "Icon": "custom_8",
       "Languages": {
         "es": {
           "title": "¿Las alertas importantes se están perdiendo?",
@@ -1256,6 +1334,7 @@
         "*"
       ],
       "Route": "/notificationClean",
+      "Icon": "custom_8",
       "Languages": {
         "es": {
           "title": "¿Sientes la pantalla demasiado cargada?",
@@ -1272,6 +1351,7 @@
         "*"
       ],
       "Route": "/notificationClean",
+      "Icon": "custom_8",
       "Languages": {
         "es": {
           "title": "¿A 2 toques de menos desorden?",
@@ -1288,6 +1368,7 @@
         "*"
       ],
       "Route": "/whatsapp",
+      "Icon": "custom_9",
       "Languages": {
         "es": {
           "title": "¿1,4 GB de WhatsApp?",
@@ -1304,6 +1385,7 @@
         "*"
       ],
       "Route": "/whatsapp",
+      "Icon": "custom_9",
       "Languages": {
         "es": {
           "title": "¿Demasiados archivos viejos de WhatsApp?",
@@ -1320,6 +1402,7 @@
         "*"
       ],
       "Route": "/whatsapp",
+      "Icon": "custom_9",
       "Languages": {
         "es": {
           "title": "¿Necesitas espacio rápido?",
@@ -1336,6 +1419,7 @@
         "*"
       ],
       "Route": "/whatsapp",
+      "Icon": "custom_9",
       "Languages": {
         "es": {
           "title": "¿286 fotos guardadas de WhatsApp?",
@@ -1352,6 +1436,7 @@
         "*"
       ],
       "Route": "/whatsapp",
+      "Icon": "custom_9",
       "Languages": {
         "es": {
           "title": "¿920 MB en videos de chats?",
@@ -1368,6 +1453,7 @@
         "*"
       ],
       "Route": "/whatsapp",
+      "Icon": "custom_9",
       "Languages": {
         "es": {
           "title": "¿WhatsApp está pesando demasiado?",
@@ -1384,6 +1470,7 @@
         "*"
       ],
       "Route": "/whatsapp",
+      "Icon": "custom_9",
       "Languages": {
         "es": {
           "title": "¿Demasiados archivos reenviados?",
@@ -1400,6 +1487,7 @@
         "*"
       ],
       "Route": "/whatsapp",
+      "Icon": "custom_9",
       "Languages": {
         "es": {
           "title": "¿Necesitas más espacio hoy?",
@@ -1416,6 +1504,7 @@
         "*"
       ],
       "Route": "/whatsapp",
+      "Icon": "custom_9",
       "Languages": {
         "es": {
           "title": "¿63 archivos grandes de WhatsApp?",
@@ -1432,6 +1521,7 @@
         "*"
       ],
       "Route": "/whatsapp",
+      "Icon": "custom_9",
       "Languages": {
         "es": {
           "title": "¿Por qué se está llenando el almacenamiento?",
@@ -1448,6 +1538,7 @@
         "*"
       ],
       "Route": "/networkUsage",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿1,9 GB usados ya?",
@@ -1464,6 +1555,7 @@
         "*"
       ],
       "Route": "/networkUsage",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Te preguntas por qué se acaban tan rápido los datos?",
@@ -1480,6 +1572,7 @@
         "*"
       ],
       "Route": "/networkUsage",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Una app se está comiendo tus datos?",
@@ -1496,6 +1589,7 @@
         "*"
       ],
       "Route": "/networkUsage",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿640 MB usados por una sola app?",
@@ -1512,6 +1606,7 @@
         "*"
       ],
       "Route": "/networkUsage",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Quieres ver la realidad de tus datos?",
@@ -1528,6 +1623,7 @@
         "*"
       ],
       "Route": "/networkUsage",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Qué app usa más datos?",
@@ -1544,6 +1640,7 @@
         "*"
       ],
       "Route": "/networkUsage",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Los datos desaparecen demasiado rápido?",
@@ -1560,6 +1657,7 @@
         "*"
       ],
       "Route": "/networkUsage",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿3 apps disparan tu consumo de datos?",
@@ -1576,6 +1674,7 @@
         "*"
       ],
       "Route": "/networkUsage",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Intentas mantenerte dentro de tu límite?",
@@ -1592,6 +1691,7 @@
         "*"
       ],
       "Route": "/networkUsage",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Por qué tu factura de datos es tan alta?",
@@ -1608,6 +1708,7 @@
         "*"
       ],
       "Route": "/networkScan",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Quieres ver mejor tu Wi-Fi?",
@@ -1624,6 +1725,7 @@
         "*"
       ],
       "Route": "/networkScan",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Conectado ahora mismo?",
@@ -1640,6 +1742,7 @@
         "*"
       ],
       "Route": "/networkScan",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿No estás seguro de esta red Wi-Fi?",
@@ -1656,6 +1759,7 @@
         "*"
       ],
       "Route": "/networkScan",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Hoy estás en una red Wi-Fi pública?",
@@ -1672,6 +1776,7 @@
         "*"
       ],
       "Route": "/networkScan",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Necesitas ver rápido los datos del Wi-Fi?",
@@ -1688,6 +1793,7 @@
         "*"
       ],
       "Route": "/networkScan",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Una red, más detalles?",
@@ -1704,6 +1810,7 @@
         "*"
       ],
       "Route": "/networkScan",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Quieres saber a qué estás conectado?",
@@ -1720,6 +1827,7 @@
         "*"
       ],
       "Route": "/networkScan",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Es esta la red correcta?",
@@ -1736,6 +1844,7 @@
         "*"
       ],
       "Route": "/networkScan",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Necesitas una revisión rápida del Wi-Fi?",
@@ -1752,6 +1861,7 @@
         "*"
       ],
       "Route": "/networkScan",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Fuera del Wi-Fi de casa?",
@@ -1768,6 +1878,7 @@
         "*"
       ],
       "Route": "/networkSpeed",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Tu internet va más lento de lo normal?",
@@ -1784,6 +1895,7 @@
         "*"
       ],
       "Route": "/networkSpeed",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿42 Mbps o menos hoy?",
@@ -1800,6 +1912,7 @@
         "*"
       ],
       "Route": "/networkSpeed",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Otra vez cargando?",
@@ -1816,6 +1929,7 @@
         "*"
       ],
       "Route": "/networkSpeed",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Quieres saber si es el Wi-Fi?",
@@ -1832,6 +1946,7 @@
         "*"
       ],
       "Route": "/networkSpeed",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Las videollamadas se cortan?",
@@ -1848,6 +1963,7 @@
         "*"
       ],
       "Route": "/networkSpeed",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿18 Mbps ahora mismo?",
@@ -1864,6 +1980,7 @@
         "*"
       ],
       "Route": "/networkSpeed",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Las páginas tardan demasiado en cargar?",
@@ -1880,6 +1997,7 @@
         "*"
       ],
       "Route": "/networkSpeed",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Te preguntas si es tu red?",
@@ -1896,6 +2014,7 @@
         "*"
       ],
       "Route": "/networkSpeed",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿El streaming no va tan bien?",
@@ -1912,6 +2031,7 @@
         "*"
       ],
       "Route": "/networkSpeed",
+      "Icon": "custom_10",
       "Languages": {
         "es": {
           "title": "¿Necesitas revisar rápido la conexión?",
@@ -1928,6 +2048,7 @@
         "*"
       ],
       "Route": "/checkBatteryInfo",
+      "Icon": "custom_7",
       "Languages": {
         "es": {
           "title": "¿Ya vas por 18%?",
@@ -1944,6 +2065,7 @@
         "*"
       ],
       "Route": "/checkBatteryInfo",
+      "Icon": "custom_7",
       "Languages": {
         "es": {
           "title": "¿La batería se está drenando rápido?",
@@ -1960,6 +2082,7 @@
         "*"
       ],
       "Route": "/checkBatteryInfo",
+      "Icon": "custom_7",
       "Languages": {
         "es": {
           "title": "¿Necesitas una revisión rápida de la batería?",
@@ -1976,6 +2099,7 @@
         "*"
       ],
       "Route": "/checkBatteryInfo",
+      "Icon": "custom_7",
       "Languages": {
         "es": {
           "title": "¿22% y sigue bajando?",
@@ -1992,6 +2116,7 @@
         "*"
       ],
       "Route": "/checkBatteryInfo",
+      "Icon": "custom_7",
       "Languages": {
         "es": {
           "title": "¿Por qué baja tan rápido la batería?",
@@ -2008,6 +2133,7 @@
         "*"
       ],
       "Route": "/checkBatteryInfo",
+      "Icon": "custom_7",
       "Languages": {
         "es": {
           "title": "¿Quieres revisarla antes de salir?",
@@ -2024,6 +2150,7 @@
         "*"
       ],
       "Route": "/checkBatteryInfo",
+      "Icon": "custom_7",
       "Languages": {
         "es": {
           "title": "¿Una carga no te alcanza?",
@@ -2040,6 +2167,7 @@
         "*"
       ],
       "Route": "/checkBatteryInfo",
+      "Icon": "custom_7",
       "Languages": {
         "es": {
           "title": "¿Tu teléfono se está calentando?",
@@ -2056,6 +2184,7 @@
         "*"
       ],
       "Route": "/checkBatteryInfo",
+      "Icon": "custom_7",
       "Languages": {
         "es": {
           "title": "¿La batería se siente rara hoy?",
@@ -2072,6 +2201,7 @@
         "*"
       ],
       "Route": "/checkBatteryInfo",
+      "Icon": "custom_7",
       "Languages": {
         "es": {
           "title": "¿Intentas llegar con batería hasta la noche?",

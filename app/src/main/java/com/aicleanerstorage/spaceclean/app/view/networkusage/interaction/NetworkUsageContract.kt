@@ -1,4 +1,4 @@
-﻿package com.aicleanerstorage.spaceclean.app.view.networkusage.interaction
+package com.aicleanerstorage.spaceclean.app.view.networkusage.interaction
 
 import com.aicleanerstorage.spaceclean.base.mvi.UiText
 import com.aicleanerstorage.spaceclean.domain.model.network.NetworkUsageAppModel
@@ -46,6 +46,7 @@ data class NetworkUsageUiState(
     val selectedTab: NetworkUsageTab = NetworkUsageTab.Wifi,
     val hasAccess: Boolean = false,
     val usage: NetworkUsageResultModel? = null,
+    val displayItemsByTab: Map<NetworkUsageTab, List<NetworkUsageDisplayItem>> = emptyMap(),
     val isLoading: Boolean = true,
     val error: UiText? = null,
     val isScanning: Boolean = false,
@@ -74,30 +75,31 @@ data class NetworkUsageUiState(
             }
         } ?: 0L
 
-    fun totalBytes(tab: NetworkUsageTab): Long = rxBytes(tab) + txBytes(tab)
+    fun totalBytes(tab: NetworkUsageTab): Long = usage?.totalBytesFor(tab) ?: 0L
 
-    fun apps(tab: NetworkUsageTab): List<NetworkUsageAppModel> =
-        usage
-            ?.let {
-                when {
-                    tab == NetworkUsageTab.Cellular && it.usage.cellularApps.isNotEmpty() -> it.usage.cellularApps
-                    tab == NetworkUsageTab.Wifi && it.usage.wifiApps.isNotEmpty() -> it.usage.wifiApps
-                    it.fallbackApps.isNotEmpty() -> it.fallbackApps
-                    else -> emptyList()
-                }
-            }.orEmpty()
+    fun apps(tab: NetworkUsageTab): List<NetworkUsageAppModel> = usage?.appsFor(tab).orEmpty()
 
-    fun displayItems(tab: NetworkUsageTab): List<NetworkUsageDisplayItem> =
-        buildNetworkUsageDisplayItems(
-            apps = apps(tab),
-            selectedTotalBytes = totalBytes(tab),
-        )
+    fun displayItems(tab: NetworkUsageTab): List<NetworkUsageDisplayItem> = displayItemsByTab[tab].orEmpty()
 
     val selectedTotalBytes: Long get() = totalBytes(selectedTab)
 
     val displayItems: List<NetworkUsageDisplayItem>
         get() = displayItems(selectedTab)
 }
+
+internal fun NetworkUsageResultModel.appsFor(tab: NetworkUsageTab): List<NetworkUsageAppModel> =
+    when {
+        tab == NetworkUsageTab.Cellular && usage.cellularApps.isNotEmpty() -> usage.cellularApps
+        tab == NetworkUsageTab.Wifi && usage.wifiApps.isNotEmpty() -> usage.wifiApps
+        fallbackApps.isNotEmpty() -> fallbackApps
+        else -> emptyList()
+    }
+
+internal fun NetworkUsageResultModel.totalBytesFor(tab: NetworkUsageTab): Long =
+    when (tab) {
+        NetworkUsageTab.Cellular -> usage.cellularRxBytes + usage.cellularTxBytes
+        NetworkUsageTab.Wifi -> usage.wifiRxBytes + usage.wifiTxBytes
+    }
 
 enum class NetworkUsageExitReason {
     Return,

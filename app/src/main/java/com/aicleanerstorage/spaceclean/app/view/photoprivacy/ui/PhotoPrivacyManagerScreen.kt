@@ -1,4 +1,4 @@
-﻿package com.aicleanerstorage.spaceclean.app.view.photoprivacy.ui
+package com.aicleanerstorage.spaceclean.app.view.photoprivacy.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -16,6 +16,7 @@ import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManager
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerPhotoPrivacyParams
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerPhotoPrivacyView
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerScaffold
+import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerSelectAllAction
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileOperationPhaseContent
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileOperationPhaseParams
 import com.aicleanerstorage.spaceclean.app.view.photoprivacy.interaction.PhotoPrivacyAction
@@ -31,6 +32,7 @@ fun PhotoPrivacyManagerScreen(
     FileManagerScaffold(
         title = stringResource(R.string.nav_photo_privacy),
         onBack = { onAction(PhotoPrivacyAction.BackClicked) },
+        actions = { PhotoPrivacyTopBarActions(state, onAction) },
         bottomBar = {
             if (state.permissionGranted &&
                 (state.phase == FileOperationPhase.Browsing || state.phase == FileOperationPhase.NoResults)
@@ -62,8 +64,6 @@ fun PhotoPrivacyManagerScreen(
                     FileManagerPhotoPrivacyParams(
                         groups = state.displayGroups,
                         selectedIds = state.selectedIds,
-                        allSelected = state.allSelected,
-                        onToggleAll = { onAction(PhotoPrivacyAction.VisibleItemsToggled) },
                         onToggleGroup = { ids -> onAction(PhotoPrivacyAction.VisibleSelectionToggled(ids)) },
                         onSelect = { onAction(PhotoPrivacyAction.SelectionToggled(it)) },
                     ),
@@ -78,6 +78,19 @@ fun PhotoPrivacyManagerScreen(
             confirmText = stringResource(R.string.remove),
             onCancel = { onAction(PhotoPrivacyAction.DeleteDismissed) },
             onDelete = { onAction(PhotoPrivacyAction.DeletePrepared) },
+        )
+    }
+}
+
+@Composable
+private fun PhotoPrivacyTopBarActions(
+    state: PhotoPrivacyManagerUiState,
+    onAction: (PhotoPrivacyAction) -> Unit,
+) {
+    if (state.permissionGranted && state.phase == FileOperationPhase.Browsing) {
+        FileManagerSelectAllAction(
+            selected = state.allSelected,
+            onClick = { onAction(PhotoPrivacyAction.VisibleItemsToggled) },
         )
     }
 }

@@ -17,7 +17,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 300,
       "interval_item": 5
@@ -27,7 +32,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 300,
       "interval_item": 5
@@ -37,7 +47,12 @@
       "delay": 5,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 900,
       "interval_item": 5
@@ -47,7 +62,12 @@
       "delay": 10,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 300,
       "interval_item": 5
@@ -57,7 +77,12 @@
       "delay": 65,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 360,
       "interval_item": 5
@@ -67,7 +92,12 @@
       "delay": 60,
       "count": 0,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 60,
       "interval_item": 5
@@ -77,7 +107,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 300,
       "interval_item": 5
@@ -87,7 +122,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 300,
       "interval_item": 5
@@ -97,7 +137,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 60,
       "interval_item": 5
@@ -107,7 +152,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 60,
       "interval_item": 5
@@ -117,7 +167,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 0,
       "interval_item": 5
@@ -127,7 +182,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 0,
       "interval_item": 5
@@ -137,7 +197,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 300,
       "interval_item": 5
@@ -147,7 +212,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 300,
       "interval_item": 5
@@ -157,7 +227,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 300,
       "interval_item": 5
@@ -167,7 +242,12 @@
       "delay": 10,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 300,
       "interval_item": 5
@@ -177,7 +257,12 @@
       "delay": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ],
       "interval_batch": 300,
       "interval_item": 5
@@ -189,7 +274,12 @@
       "MM": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ]
     },
     "timer-b": {
@@ -197,7 +287,12 @@
       "MM": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ]
     },
     "timer-c": {
@@ -205,7 +300,12 @@
       "MM": 0,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ]
     },
     "timer-d": {
@@ -213,7 +313,12 @@
       "MM": 25,
       "count": 3,
       "styles": [
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
       ]
     }
   },

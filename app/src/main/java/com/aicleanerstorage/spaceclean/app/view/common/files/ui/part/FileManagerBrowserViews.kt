@@ -1,4 +1,4 @@
-﻿package com.aicleanerstorage.spaceclean.app.view.common.files.ui.part
+package com.aicleanerstorage.spaceclean.app.view.common.files.ui.part
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -30,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -145,53 +149,83 @@ private fun MediaGridRows(
 
 @Composable
 fun FileManagerListView(params: FileManagerListParams) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(params.scrollState)
-                .padding(bottom = FileManagerListBottomPadding),
+    LazyColumn(
+        state = params.listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = FileManagerListBottomPadding),
     ) {
-        CleanXPillTabs(
-            items =
-                params.tabs.map { tab ->
-                    CleanXTabItem(title = localizedFileManagerTabTitle(tab.title))
-                },
-            selectedIndex = params.selectedTabIndex,
-            onSelected = params.onTabSelected,
-        )
-        Spacer(modifier = Modifier.height(18.dp))
-        FileManagerListCard(params)
+        item(key = "tabs") {
+            CleanXPillTabs(
+                items =
+                    params.tabs.map { tab ->
+                        CleanXTabItem(title = localizedFileManagerTabTitle(tab.title))
+                    },
+                selectedIndex = params.selectedTabIndex,
+                onSelected = params.onTabSelected,
+            )
+        }
+        item(key = "tabsGap") { Spacer(modifier = Modifier.height(18.dp)) }
+        item(key = "listHeader") { FileListHeaderItem(params) }
+        itemsIndexed(params.items, key = { _, item -> item.id }) { index, item ->
+            FileListRowItem(params, item, isLast = index == params.items.lastIndex)
+        }
     }
 }
 
 @Composable
-private fun FileManagerListCard(params: FileManagerListParams) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = FileManagerCardColor,
-        shape = RoundedCornerShape(12.dp),
+private fun FileListHeaderItem(params: FileManagerListParams) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    color = FileManagerCardColor,
+                    shape =
+                        if (params.items.isEmpty()) {
+                            RoundedCornerShape(12.dp)
+                        } else {
+                            RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+                        },
+                ).padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 14.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            FileManagerListCardHeader(
-                count = params.items.size,
-                selected = params.allSelected,
-                onToggleAll = params.onToggleAll,
-                title = stringResource(R.string.file_items),
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-            params.items.forEachIndexed { index, item ->
-                FileManagerListRow(
-                    item = item,
-                    selected = item.id in params.selectedIds,
-                    style = params.style,
-                    leadingIconRes = params.leadingIconRes,
-                    onOpen = { params.onOpenDetail(item) },
-                    onToggleSelection = { params.onSelect(item.id) },
-                )
-                if (index != params.items.lastIndex) FileManagerDivider()
-            }
-        }
+        FileManagerListCardHeader(
+            count = params.items.size,
+            selected = params.allSelected,
+            onToggleAll = params.onToggleAll,
+            title = stringResource(R.string.file_items),
+        )
+    }
+}
+
+@Composable
+private fun FileListRowItem(
+    params: FileManagerListParams,
+    item: FileListDisplayItem,
+    isLast: Boolean,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    color = FileManagerCardColor,
+                    shape =
+                        if (isLast) {
+                            RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
+                        } else {
+                            RectangleShape
+                        },
+                ).padding(horizontal = 16.dp),
+    ) {
+        FileManagerListRow(
+            item = item,
+            selected = item.id in params.selectedIds,
+            style = params.style,
+            leadingIconRes = params.leadingIconRes,
+            onOpen = { params.onOpenDetail(item) },
+            onToggleSelection = { params.onSelect(item.id) },
+        )
+        if (!isLast) FileManagerDivider()
     }
 }
 
@@ -250,7 +284,7 @@ private fun AudioListCard(
                 FileManagerMediaFileRow(
                     item = item,
                     selected = item.id in params.selectedIds,
-                    iconResId = R.drawable.ic_audio_yellow,
+                    iconResId = R.drawable.ic_file_manager_audios,
                     onOpen = { params.onOpenDetail(item) },
                     onToggleSelection = { params.onSelect(item.id) },
                 )
@@ -286,7 +320,7 @@ fun FileManagerListRow(
             )
         } else if (isDocumentsStyle) {
             Image(
-                painter = painterResource(id = R.drawable.ic_file_yellow),
+                painter = painterResource(id = R.drawable.ic_file_manager_documents),
                 contentDescription = null,
                 modifier = Modifier.size(34.dp),
             )

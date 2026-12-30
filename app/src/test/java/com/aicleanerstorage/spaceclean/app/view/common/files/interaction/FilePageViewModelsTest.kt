@@ -21,6 +21,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -127,6 +128,30 @@ class FilePageViewModelsTest {
             val state = viewModel.state.value
             assertEquals(listOf(300L, 200L, 100L), state.page.items.map { it.file.sizeBytes })
             assertTrue(state.visibleListItems.all { it.iconKind == FileListIconKind.Document })
+        }
+
+    @Test
+    fun documentsKeepPrebuiltListProjectionAcrossSelectionChanges() =
+        runTest {
+            val documents =
+                (1..50).map { file(it.toLong(), 100L + it, "Download", FileKind.Document) }
+            val viewModel =
+                DocumentsManagerViewModel(
+                    repository = FakeFileRepository(documents = documents),
+                    ioDispatcher = dispatcher,
+                    scanDelayMillis = 0L,
+                )
+
+            viewModel.dispatch(FilePageAction.InitialLoadRequested)
+            advanceUntilIdle()
+
+            val loaded = viewModel.state.value
+            assertTrue(loaded.listItems.isNotEmpty())
+            val projection = loaded.listItems
+
+            viewModel.dispatch(FilePageAction.SelectionToggled(projection.first().id))
+
+            assertSame(projection, viewModel.state.value.listItems)
         }
 
     @Test

@@ -1,7 +1,6 @@
 package com.aicleanerstorage.spaceclean.app.view.duplicates.ui.part
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,10 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,102 +49,168 @@ import com.aicleanerstorage.spaceclean.base.util.FormatUtil
 internal fun DuplicateFileGroupContent(
     group: DuplicateGroupItem,
     selectedFileKeys: Set<String>,
-    scrollState: ScrollState,
+    listState: LazyListState,
     onToggleFile: (DuplicateFileEntry) -> Unit,
     onAutoSelect: () -> Unit,
     onToggleGroupSelection: () -> Unit,
 ) {
-    val groupSize = group.files.sumOf { it.realFile?.sizeBytes ?: 0L }
-    val groupSizeLabel = remember(groupSize) { FormatUtil.formatSize(groupSize) }
-    val groupKeys = group.files.map(::duplicateFileKey).toSet()
+    val groupKeys = remember(group.files) { group.files.map(::duplicateFileKey).toSet() }
     val recommendedKeys =
-        group.files
-            .drop(1)
-            .map(::duplicateFileKey)
-            .toSet()
+        remember(group.files) {
+            group.files
+                .drop(1)
+                .map(::duplicateFileKey)
+                .toSet()
+        }
     val selectedGroupKeys = selectedFileKeys.intersect(groupKeys)
     val autoSelectedExactly = recommendedKeys.isNotEmpty() && selectedGroupKeys == recommendedKeys
 
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        contentPadding = PaddingValues(bottom = FileManagerListBottomPadding),
+    ) {
+        item(key = "duplicate-group-hero-top") { Spacer(modifier = Modifier.height(26.dp)) }
+        item(key = "duplicate-group-hero") { DuplicateDetailHero() }
+        item(key = "duplicate-group-title-gap") { Spacer(modifier = Modifier.height(6.dp)) }
+        item(key = "duplicate-group-title") {
+            DuplicateGroupTitle(
+                group = group,
+                onAutoSelect = onAutoSelect,
+            )
+        }
+        item(key = "duplicate-group-title-bottom-gap") { Spacer(modifier = Modifier.height(34.dp)) }
+        item(key = "duplicate-group-header") {
+            DuplicateFileListHeader(
+                group = group,
+                autoSelectedExactly = autoSelectedExactly,
+                onToggleGroupSelection = onToggleGroupSelection,
+                hasFiles = group.files.isNotEmpty(),
+            )
+        }
+        itemsIndexed(
+            items = group.files,
+            key = { index, file -> "duplicate-group-${group.id}-$index-${duplicateFileKey(file)}" },
+        ) { index, file ->
+            DuplicateFileListRowItem(
+                file = file,
+                selected = duplicateFileKey(file) in selectedFileKeys,
+                onToggleSelection = if (group.group.hash == null && index == 0) null else ({ onToggleFile(file) }),
+                isLast = index == group.files.lastIndex,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DuplicateGroupTitle(
+    group: DuplicateGroupItem,
+    onAutoSelect: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text =
+                if (group.group.hash == null) {
+                    stringResource(R.string.duplicates_pending_verification, group.name)
+                } else {
+                    group.name
+                },
+            color = FileManagerTextColor,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (group.group.hash != null) {
+            Spacer(modifier = Modifier.width(8.dp))
+            DuplicateOutlineButton(
+                text = stringResource(R.string.file_auto_select),
+                onClick = onAutoSelect,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DuplicateFileListHeader(
+    group: DuplicateGroupItem,
+    autoSelectedExactly: Boolean,
+    onToggleGroupSelection: () -> Unit,
+    hasFiles: Boolean,
+) {
+    val groupSize = remember(group.files) { group.files.sumOf { it.realFile?.sizeBytes ?: 0L } }
+    val groupSizeLabel = remember(groupSize) { FormatUtil.formatSize(groupSize) }
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    color = Color.White,
+                    shape =
+                        if (hasFiles) {
+                            RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+                        } else {
+                            RoundedCornerShape(12.dp)
+                        },
+                ).padding(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 16.dp),
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(group.files.size.toString(), color = FileManagerTextColor, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "${stringResource(R.string.nav_duplicate_files)}($groupSizeLabel)",
+                    color = Color(0xFF999999),
+                    fontSize = 16.sp,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                DuplicateOutlineButton(
+                    text = stringResource(if (autoSelectedExactly) R.string.file_unselect else R.string.file_select),
+                    onClick = onToggleGroupSelection,
+                )
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+            FileManagerDivider()
+        }
+    }
+}
+
+@Composable
+private fun DuplicateFileListRowItem(
+    file: DuplicateFileEntry,
+    selected: Boolean,
+    onToggleSelection: (() -> Unit)?,
+    isLast: Boolean,
+) {
     Column(
         modifier =
             Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(bottom = FileManagerListBottomPadding),
-        horizontalAlignment = Alignment.CenterHorizontally,
+                .fillMaxWidth()
+                .background(
+                    color = Color.White,
+                    shape =
+                        if (isLast) {
+                            RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
+                        } else {
+                            RectangleShape
+                        },
+                ).padding(start = 16.dp, end = 16.dp, bottom = if (isLast) 20.dp else 0.dp),
     ) {
-        Spacer(modifier = Modifier.height(26.dp))
-        DuplicateDetailHero()
-
-        Spacer(modifier = Modifier.height(6.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text =
-                    if (group.group.hash == null) {
-                        stringResource(R.string.duplicates_pending_verification, group.name)
-                    } else {
-                        group.name
-                    },
-                color = FileManagerTextColor,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                textAlign = TextAlign.Center,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            if (group.group.hash != null) {
-                Spacer(modifier = Modifier.width(8.dp))
-                DuplicateOutlineButton(
-                    text = stringResource(R.string.file_auto_select),
-                    onClick = onAutoSelect,
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(34.dp))
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = Color.White,
-            shape = RoundedCornerShape(12.dp),
-        ) {
-            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(group.files.size.toString(), color = FileManagerTextColor, fontSize = 20.sp, fontWeight = FontWeight.Medium)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "${stringResource(R.string.nav_duplicate_files)}($groupSizeLabel)",
-                        color = Color(0xFF999999),
-                        fontSize = 16.sp,
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    DuplicateOutlineButton(
-                        text = stringResource(if (autoSelectedExactly) R.string.file_unselect else R.string.file_select),
-                        onClick = onToggleGroupSelection,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-                FileManagerDivider()
-                Spacer(modifier = Modifier.height(16.dp))
-
-                group.files.forEachIndexed { index, file ->
-                    val fileKey = duplicateFileKey(file)
-                    DuplicateFileRow(
-                        file = file,
-                        selected = fileKey in selectedFileKeys,
-                        onToggleSelection = if (group.group.hash == null && index == 0) null else ({ onToggleFile(file) }),
-                    )
-                    if (index != group.files.lastIndex) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        FileManagerDivider()
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-                }
-            }
+        DuplicateFileRow(
+            file = file,
+            selected = selected,
+            onToggleSelection = onToggleSelection,
+        )
+        if (!isLast) {
+            Spacer(modifier = Modifier.height(16.dp))
+            FileManagerDivider()
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -183,7 +250,7 @@ internal fun DuplicateFileRow(
             val pathPrefix = duplicateFilePathPrefix(file)
             val fileName = duplicateFileName(file)
             Text(
-                text = "Path:$pathPrefix",
+                text = stringResource(R.string.file_path_label, pathPrefix),
                 color = FileManagerTextColor,
                 fontSize = 18.sp,
                 lineHeight = 20.sp,

@@ -5,6 +5,7 @@ import com.aicleanerstorage.spaceclean.R
 import com.aicleanerstorage.spaceclean.base.navigation.AppDestination
 import com.aicleanerstorage.spaceclean.base.permission.AppPermission
 import com.aicleanerstorage.spaceclean.domain.model.applock.AppLockAppModel
+import com.aicleanerstorage.spaceclean.domain.model.applock.AppLockRestriction
 
 enum class AppLockPage {
     SelectApps,
@@ -72,7 +73,11 @@ data class AppLockUiState(
 ) {
     val lockedCount: Int get() = apps.count { it.isLocked }
     val hasSelectedApps: Boolean get() = lockedCount > 0
-    val allAppsLocked: Boolean get() = apps.isNotEmpty() && apps.all { it.isLocked }
+    val allAppsLocked: Boolean
+        get() =
+            apps
+                .filter { it.restriction == AppLockRestriction.None }
+                .let { lockableApps -> lockableApps.isNotEmpty() && lockableApps.all { it.isLocked } }
     val missingPermissions: List<AppPermission>
         get() = AppLockPermissions.filter { statuses[it] != true }
 }

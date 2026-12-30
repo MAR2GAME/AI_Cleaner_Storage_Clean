@@ -5,4 +5,5 @@ data class AppLockAppModel(
     val packageName: String,
     val appName: String,
     val isLocked: Boolean,
+    val restriction: AppLockRestriction = AppLockRestriction.None,
 )

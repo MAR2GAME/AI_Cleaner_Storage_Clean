@@ -106,6 +106,9 @@
     <string name="lock_all_apps">Lock All Apps</string>
     <string name="locked_apps">Locked Apps</string>
     <string name="my_apps">My Apps</string>
+    <string name="unlocked_apps">Unlocked Apps</string>
+    <string name="app_lock_phone_unavailable">Phone cannot be locked to keep essential functions available.</string>
+    <string name="app_lock_settings_unavailable">Settings cannot be locked to keep essential functions available.</string>
     <string name="running_in_background">Running in background</string>
     <string name="wait_seconds">Too many failed attempts. Please wait 30 seconds</string>
     <string name="change_pin">Change PIN</string>
@@ -268,6 +271,8 @@
     <string name="file_scanning_screenshots">Scanning screenshots...</string>
     <string name="file_scanning_videos">Scanning videos...</string>
     <string name="file_scanning_audios">Scanning audios...</string>
+    <string name="file_play_video">Play video</string>
+    <string name="file_video_playback_error">Unable to play this video. Tap play to try again.</string>
     <string name="file_scanning_similar_photos">Scanning similar photos...</string>
     <string name="file_scanning_photo_privacy">Scanning photo privacy...</string>
     <string name="file_scanning_large_files">Scanning large files...</string>

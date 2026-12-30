@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
@@ -15,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -24,6 +26,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -44,6 +48,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -73,6 +78,7 @@ import kotlin.math.max
 import android.util.Size as AndroidSize
 
 private const val FILE_MANAGER_GRID_THUMBNAIL_PX = 512
+private const val FILE_MANAGER_VIDEO_COVER_PX = 1024
 private const val FILE_MANAGER_MAX_DETAIL_IMAGE_PX = 2048
 private const val FILE_MANAGER_BITMAP_CACHE_KB = 24 * 1024
 
@@ -149,41 +155,112 @@ private fun ScreenshotRows(params: FileManagerScreenshotGridParams) {
 
 @Composable
 fun FileManagerSimilarPhotosView(params: FileManagerSimilarPhotosParams) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(params.scrollState)
-                .padding(bottom = FileManagerListBottomPadding),
+    val groupRows =
+        remember(params.groups) {
+            params.groups.map { group -> group.items.chunked(3) }
+        }
+    LazyColumn(
+        state = params.listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = FileManagerListBottomPadding),
     ) {
-        FileManagerSelectAllAction(selected = params.allSelected, onClick = params.onToggleAll)
-        Spacer(modifier = Modifier.height(16.dp))
-        FileManagerSimilarPhotosTotalRow(
-            totalCount = params.totalCount,
-            totalSizeBytes = params.totalSizeBytes,
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        SimilarPhotoGroupList(params)
+        item(key = "similar-total") {
+            FileManagerSimilarPhotosTotalRow(
+                totalCount = params.totalCount,
+                totalSizeBytes = params.totalSizeBytes,
+            )
+        }
+        item(key = "similar-total-gap") { Spacer(modifier = Modifier.height(20.dp)) }
+        params.groups.forEachIndexed { groupIndex, group ->
+            val rows = groupRows[groupIndex]
+            item(key = "similar-group-$groupIndex-header") {
+                SimilarPhotoGroupHeaderItem(params, group, rows.isNotEmpty())
+            }
+            itemsIndexed(
+                items = rows,
+                key = { rowIndex, rowItems -> "similar-group-$groupIndex-row-$rowIndex-${rowItems.first().id}" },
+            ) { rowIndex, rowItems ->
+                SimilarPhotoRowItem(params, rowItems, rowIndex, rows.lastIndex)
+            }
+            if (groupIndex != params.groups.lastIndex) {
+                item(key = "similar-group-$groupIndex-gap") { Spacer(modifier = Modifier.height(20.dp)) }
+            }
+        }
     }
 }
 
 @Composable
-private fun SimilarPhotoGroupList(params: FileManagerSimilarPhotosParams) {
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        params.groups.forEach { group ->
-            val groupIds =
-                group.items
-                    .filterNot { it.bestPhoto }
-                    .map { it.id }
-                    .toSet()
-            FileManagerSimilarPhotoGroupCard(
-                group = group,
-                selectedIds = params.selectedIds,
-                selected = groupIds.isNotEmpty() && params.selectedIds.containsAll(groupIds),
-                onToggleGroup = { params.onToggleGroup(group) },
-                onSelect = params.onSelect,
-                onOpenDetail = params.onOpenDetail,
-            )
+private fun SimilarPhotoGroupHeaderItem(
+    params: FileManagerSimilarPhotosParams,
+    group: FileImageGroupDisplayItem,
+    hasTiles: Boolean,
+) {
+    val groupIds =
+        group.items
+            .filterNot { it.bestPhoto }
+            .map { it.id }
+            .toSet()
+    val selected = groupIds.isNotEmpty() && params.selectedIds.containsAll(groupIds)
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    color = Color.White,
+                    shape =
+                        if (hasTiles) {
+                            RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+                        } else {
+                            RoundedCornerShape(12.dp)
+                        },
+                ),
+    ) {
+        FileManagerSimilarPhotoGroupHeader(
+            count = group.count,
+            selected = selected,
+            onClick = { params.onToggleGroup(group) },
+        )
+    }
+}
+
+@Composable
+private fun SimilarPhotoRowItem(
+    params: FileManagerSimilarPhotosParams,
+    rowItems: List<FileImageDisplayItem>,
+    rowIndex: Int,
+    lastRowIndex: Int,
+) {
+    val isLastRow = rowIndex == lastRowIndex
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    color = Color.White,
+                    shape =
+                        if (isLastRow) {
+                            RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
+                        } else {
+                            RectangleShape
+                        },
+                ).padding(top = if (rowIndex == 0) 16.dp else 3.5.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(3.5.dp),
+        ) {
+            rowItems.forEach { item ->
+                FileManagerSimilarPhotoTile(
+                    item = item,
+                    selected = item.id in params.selectedIds,
+                    onOpen = { params.onOpenDetail(item) },
+                    onToggleSelection = { params.onSelect(item.id) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            repeat(3 - rowItems.size) {
+                Spacer(modifier = Modifier.weight(1f))
+            }
         }
     }
 }
@@ -211,51 +288,6 @@ private fun FileManagerSimilarPhotosTotalRow(
             lineHeight = 24.sp,
             fontWeight = FontWeight.Normal,
         )
-    }
-}
-
-@Composable
-private fun FileManagerSimilarPhotoGroupCard(
-    group: FileImageGroupDisplayItem,
-    selectedIds: Set<Int>,
-    selected: Boolean,
-    onToggleGroup: () -> Unit,
-    onSelect: (Int) -> Unit,
-    onOpenDetail: (FileImageDisplayItem) -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Color.White,
-        shape = RoundedCornerShape(12.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            FileManagerSimilarPhotoGroupHeader(
-                count = group.count,
-                selected = selected,
-                onClick = onToggleGroup,
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(3.5.dp)) {
-                group.items.chunked(3).forEach { rowItems ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(3.5.dp),
-                    ) {
-                        rowItems.forEach { item ->
-                            FileManagerSimilarPhotoTile(
-                                item = item,
-                                selected = item.id in selectedIds,
-                                onOpen = { onOpenDetail(item) },
-                                onToggleSelection = { onSelect(item.id) },
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        repeat(3 - rowItems.size) {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -374,24 +406,18 @@ fun FileManagerPhotoPrivacyView(params: FileManagerPhotoPrivacyParams) {
             )
         }
         Spacer(modifier = Modifier.height(24.dp))
-        PrivacySummaryRow(itemCount = itemCount, allSelected = params.allSelected, onToggleAll = params.onToggleAll)
+        PrivacySummaryRow(itemCount = itemCount)
         Spacer(modifier = Modifier.height(16.dp))
         PrivacyGroupList(params)
     }
 }
 
 @Composable
-private fun PrivacySummaryRow(
-    itemCount: Int,
-    allSelected: Boolean,
-    onToggleAll: () -> Unit,
-) {
+private fun PrivacySummaryRow(itemCount: Int) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(itemCount.toString(), color = FileManagerNavy, fontSize = 20.sp, fontWeight = FontWeight.Medium)
         Spacer(modifier = Modifier.width(6.dp))
         Text(stringResource(R.string.file_photos), color = FileManagerMutedNavy, fontSize = 18.sp)
-        Spacer(modifier = Modifier.weight(1f))
-        FileManagerSelectAllAction(selected = allSelected, onClick = onToggleAll)
     }
 }
 
@@ -558,8 +584,8 @@ private fun GalleryCard(
         shape = RoundedCornerShape(12.dp),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.padding(top = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             val selectedTab = params.tabs.getOrNull(params.selectedTabIndex)
             FileManagerGalleryGroupHeader(
@@ -567,6 +593,7 @@ private fun GalleryCard(
                 sizeLabel = selectedTab?.sizeLabel?.takeIf { it.isNotBlank() },
                 selected = allSelected,
                 onClick = params.onSelectAll,
+                modifier = Modifier.padding(horizontal = 16.dp),
             )
             GalleryRows(params)
         }
@@ -586,9 +613,9 @@ private fun galleryTitle(
 
 @Composable
 private fun GalleryRows(params: FileManagerGalleryParams) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         params.items.chunked(3).forEach { rowItems ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 rowItems.forEach { item ->
                     FileManagerGalleryTile(
                         item = item,
@@ -610,8 +637,10 @@ private fun FileManagerGalleryGroupHeader(
     sizeLabel: String?,
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -644,7 +673,6 @@ fun FileManagerGalleryTile(
         modifier =
             modifier
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(8.dp))
                 .background(Brush.linearGradient(item.colors))
                 .clickable { onOpen() },
     ) {
@@ -673,6 +701,7 @@ fun FileManagerRealImage(
         remember(quality, configuration.screenWidthDp, configuration.screenHeightDp, density) {
             when (quality) {
                 FileManagerImageQuality.Grid -> FILE_MANAGER_GRID_THUMBNAIL_PX
+                FileManagerImageQuality.VideoCover -> FILE_MANAGER_VIDEO_COVER_PX
                 FileManagerImageQuality.Detail ->
                     with(density) {
                         max(configuration.screenWidthDp.dp.roundToPx(), configuration.screenHeightDp.dp.roundToPx())
@@ -682,14 +711,10 @@ fun FileManagerRealImage(
             }
         }
     val bitmap by produceState<Bitmap?>(initialValue = null, item.uri, quality, targetSizePx) {
-        val uri = item.uri?.let { Uri.parse(it) }
+        val uri = Uri.parse(item.uri)
         value =
-            if (uri == null) {
-                null
-            } else {
-                withContext(Dispatchers.IO) {
-                    loadFileManagerBitmap(context, uri, quality, targetSizePx)
-                }
+            withContext(Dispatchers.IO) {
+                loadFileManagerBitmap(context, uri, quality, targetSizePx)
             }
     }
 
@@ -731,12 +756,33 @@ private fun loadFileManagerBitmap(
             when (quality) {
                 FileManagerImageQuality.Grid -> loadFileManagerGridBitmap(context, uri, targetSizePx)
                 FileManagerImageQuality.Detail -> loadFileManagerDetailBitmap(context, uri, targetSizePx)
+                FileManagerImageQuality.VideoCover ->
+                    loadVideoCover(context, uri, targetSizePx) ?: loadFileManagerGridBitmap(context, uri, targetSizePx)
             }
         }.getOrNull()
     if (bitmap != null) {
         FileManagerBitmapCache.put(cacheKey, bitmap)
     }
     return bitmap
+}
+
+private fun loadVideoCover(
+    context: Context,
+    uri: Uri,
+    targetSizePx: Int,
+): Bitmap? {
+    val retriever = MediaMetadataRetriever()
+    return try {
+        retriever.setDataSource(context, uri)
+        retriever.getScaledFrameAtTime(
+            -1L,
+            MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+            targetSizePx,
+            targetSizePx,
+        )
+    } finally {
+        retriever.release()
+    }
 }
 
 private fun loadFileManagerGridBitmap(

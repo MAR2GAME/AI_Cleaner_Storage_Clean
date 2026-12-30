@@ -47,7 +47,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("debug")
         }
     }
     sourceSets {
@@ -77,10 +76,10 @@ ktlint {
 }
 
 dependencies {
-    implementation("com.mar2game.mar2sdk:core:2.0.15")
-    implementation("com.mar2game.mar2sdk:impl:2.0.15")
-    debugImplementation("com.mar2game.mar2sdk:debug:2.0.15")
-    implementation(project(":junkcc"))
+    implementation("com.mar2game.mar2sdk:core:2.0.34")
+    implementation("com.mar2game.mar2sdk:impl:2.0.34")
+    implementation("com.mar2game.mar2sdk:notification:2.0.33")
+    debugImplementation("com.mar2game.mar2sdk:debug:2.0.34")
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.runtime)
@@ -100,6 +99,8 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.ui)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
     implementation(libs.kotlinx.coroutines.android)

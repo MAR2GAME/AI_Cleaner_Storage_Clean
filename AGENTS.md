@@ -12,7 +12,7 @@
 
 ## 定位
 
-Android 单 Activity + Compose + MVI + Koin + 类型化导航。当前只有 `:app` 和 `:junkcc` 两个 Gradle 模块；原 `cleanerkit`、`devicekit`、`networkkit` 已全部并入 `data`，不再有独立 kit 包。所有页面 ViewModel 使用 `MviViewModel`，app 统一装配 Koin、类型化 NavHost 与权限 Gate。
+Android 单 Activity + Compose + MVI + Koin + 类型化导航。当前只有 `:app` 一个 Gradle 模块；原 `cleanerkit`、`devicekit`、`networkkit` 与无业务用途的 `:junkcc` 已移除，相关能力已并入 `data` 或删除。所有页面 ViewModel 使用 `MviViewModel`，app 统一装配 Koin、类型化 NavHost 与权限 Gate。
 
 ## 包结构
 

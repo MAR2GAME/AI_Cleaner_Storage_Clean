@@ -137,6 +137,8 @@
     <string name="file_scanning_screenshots">Escaneando capturas...</string>
     <string name="file_scanning_videos">Escaneando videos...</string>
     <string name="file_scanning_audios">Escaneando audio...</string>
+    <string name="file_play_video">Reproducir vídeo</string>
+    <string name="file_video_playback_error">No se puede reproducir este vídeo. Toca “Reproducir” para intentarlo de nuevo.</string>
     <string name="file_scanning_similar_photos">Escaneando fotos similares...</string>
     <string name="file_scanning_photo_privacy">Escaneando privacidad de fotos...</string>
     <string name="file_scanning_large_files">Escaneando archivos grandes...</string>
@@ -180,6 +182,9 @@
     <string name="lock_all_apps">Bloquear todas las apps</string>
     <string name="locked_apps">Apps bloqueadas</string>
     <string name="my_apps">Mis apps</string>
+    <string name="unlocked_apps">Apps desbloqueadas</string>
+    <string name="app_lock_phone_unavailable">El teléfono no se puede bloquear para mantener disponibles las funciones esenciales.</string>
+    <string name="app_lock_settings_unavailable">Los ajustes no se pueden bloquear para mantener disponibles las funciones esenciales.</string>
     <string name="search_app">Buscar app</string>
     <string name="please_enter_app_name">Ingresa el nombre de la app</string>
     <string name="turn_on_auto_lock">Activar bloqueo automático</string>

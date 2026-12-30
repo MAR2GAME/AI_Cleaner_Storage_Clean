@@ -21,7 +21,7 @@ import com.aicleanerstorage.spaceclean.base.designsystem.theme.CleanXHeaderTopPa
 import com.aicleanerstorage.spaceclean.base.designsystem.theme.CleanXIconButtonSize
 
 @Composable
-fun FileManagerScanningView(text: String = "Scanning...") {
+fun FileManagerScanningView(text: String) {
     val topBarHeight =
         WindowInsets.statusBars.asPaddingValues().calculateTopPadding() +
             CleanXHeaderTopPadding +

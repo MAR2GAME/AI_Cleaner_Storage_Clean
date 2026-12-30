@@ -90,6 +90,9 @@
     <string name="lock_all_apps">모든 앱 잠금</string>
     <string name="locked_apps">잠긴 앱</string>
     <string name="my_apps">내 앱</string>
+    <string name="unlocked_apps">잠금 해제된 앱</string>
+    <string name="app_lock_phone_unavailable">필수 기능을 사용할 수 있도록 전화 앱은 잠글 수 없습니다.</string>
+    <string name="app_lock_settings_unavailable">필수 기능을 사용할 수 있도록 설정 앱은 잠글 수 없습니다.</string>
     <string name="search_app">앱 검색</string>
     <string name="please_enter_app_name">앱 이름을 입력하세요</string>
     <string name="turn_on_auto_lock">자동 잠금 켜기</string>
@@ -304,6 +307,8 @@
     <string name="file_suggestion_battery_desc">휴대폰 배터리 정보 보기</string>
     <string name="file_scanning_screenshots">스크린샷 검사 중...</string>
     <string name="file_scanning_audios">오디오 검사 중...</string>
+    <string name="file_play_video">동영상 재생</string>
+    <string name="file_video_playback_error">이 동영상을 재생할 수 없습니다. “재생”을 탭하여 다시 시도하세요.</string>
     <string name="file_scanning_similar_photos">비슷한 사진 검사 중...</string>
     <string name="file_scanning_photo_privacy">사진 개인정보 검사 중...</string>
     <string name="file_scanning_large_files">큰 파일 검사 중...</string>

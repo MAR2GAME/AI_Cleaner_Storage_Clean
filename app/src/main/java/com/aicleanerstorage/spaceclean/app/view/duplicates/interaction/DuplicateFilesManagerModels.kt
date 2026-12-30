@@ -26,6 +26,12 @@ data class DuplicateGroupItem(
 
 fun duplicateFileKey(file: DuplicateFileEntry): String = file.realFile?.uri ?: "${file.path}#${file.date}#${file.sizeLabel}"
 
+internal fun buildAllDeleteFileKeys(groups: List<DuplicateGroupItem>): Set<String> =
+    groups
+        .filter { it.group.hash != null }
+        .flatMap { group -> group.files.drop(1).map(::duplicateFileKey) }
+        .toSet()
+
 fun mapDuplicateGroups(groups: List<DuplicateFileGroupModel>): List<DuplicateGroupItem> =
     groups
         .filter { it.files.isNotEmpty() }

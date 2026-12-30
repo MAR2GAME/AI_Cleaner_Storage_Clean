@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -31,6 +33,8 @@ import androidx.compose.ui.unit.sp
 import com.aicleanerstorage.spaceclean.R
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileDetailDisplayItem
 import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileDetailDisplayPreview
+import com.aicleanerstorage.spaceclean.app.view.common.files.interaction.FileImageDisplayItem
+import com.aicleanerstorage.spaceclean.app.view.common.files.ui.effect.rememberFileMediaPlayer
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerBackgroundColor
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerImageQuality
 import com.aicleanerstorage.spaceclean.app.view.common.files.ui.part.FileManagerItemTypeIcon
@@ -82,7 +86,10 @@ fun FileManagerDetailView(
                     .fillMaxSize()
                     .padding(bottom = DetailContentBottomPadding),
         ) { page ->
-            FileManagerDetailPage(item = items[page])
+            FileManagerDetailPage(
+                item = items[page],
+                canPlay = page == currentPage,
+            )
         }
 
         FileManagerDetailSelectionBar(
@@ -98,8 +105,10 @@ fun FileManagerDetailView(
 }
 
 @Composable
-private fun FileManagerDetailPage(item: FileDetailDisplayItem) {
+private fun FileManagerDetailPage(item: FileDetailDisplayItem, canPlay: Boolean) {
     when (val preview = item.preview) {
+        is FileDetailDisplayPreview.AudioPreview -> FileAudioContent(preview.item)
+        is FileDetailDisplayPreview.VideoPreview -> FileVideoDetailPage(preview.item, canPlay)
         is FileDetailDisplayPreview.MediaPreview -> {
             Box(
                 modifier =
@@ -121,6 +130,33 @@ private fun FileManagerDetailPage(item: FileDetailDisplayItem) {
                 preview = preview,
             )
         }
+    }
+}
+
+private enum class FileVideoMode {
+    Cover,
+    Player,
+    Error,
+}
+
+@Composable
+private fun FileVideoDetailPage(item: FileImageDisplayItem, canPlay: Boolean) {
+    var mode by androidx.compose.runtime.remember(item.uri, canPlay) {
+        androidx.compose.runtime.mutableStateOf(FileVideoMode.Cover)
+    }
+    if (mode == FileVideoMode.Player) {
+        val player = rememberFileMediaPlayer(item.uri) { mode = FileVideoMode.Error }
+        FileMediaPlayer(
+            player = player,
+            layout = R.layout.file_video_player,
+            modifier = Modifier.fillMaxSize().background(Color.Black),
+        )
+    } else {
+        FileVideoCover(
+            item = item,
+            hasPlaybackError = mode == FileVideoMode.Error,
+            onPlay = { if (canPlay) mode = FileVideoMode.Player },
+        )
     }
 }
 

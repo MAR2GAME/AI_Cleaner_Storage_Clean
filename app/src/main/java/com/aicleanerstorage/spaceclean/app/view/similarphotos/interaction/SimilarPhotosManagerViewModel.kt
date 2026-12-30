@@ -169,10 +169,9 @@ class SimilarPhotosManagerViewModel(
             shouldShowResult = { it.isComplete },
             onReloaded = { outcome, loaded ->
                 setState {
-                    it.copy(
+                    loaded.copy(
                         phase = if (outcome.isComplete) FileOperationPhase.CompleteAnimation else loaded.phase,
                         error = outcome.retryMessage(),
-                        groups = loaded.groups,
                         selectedIds = emptySet(),
                         deletedBytes = outcome.freedBytes,
                     )

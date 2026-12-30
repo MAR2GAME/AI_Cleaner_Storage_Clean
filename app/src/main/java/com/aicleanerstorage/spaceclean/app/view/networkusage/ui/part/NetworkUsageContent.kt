@@ -18,10 +18,12 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +50,7 @@ import com.aicleanerstorage.spaceclean.app.view.networkusage.interaction.Network
 import com.aicleanerstorage.spaceclean.app.view.networkusage.interaction.NetworkUsageTab
 import com.aicleanerstorage.spaceclean.app.view.networkusage.interaction.NetworkUsageUiState
 import com.aicleanerstorage.spaceclean.base.designsystem.component.CleanXScaffoldPage
+import com.aicleanerstorage.spaceclean.base.designsystem.component.CleanXTopAppBar
 import com.aicleanerstorage.spaceclean.base.designsystem.component.PackageAppIcon
 import com.aicleanerstorage.spaceclean.base.designsystem.component.RoundedProgressBar
 import com.aicleanerstorage.spaceclean.base.designsystem.component.popups.StopScanDialog
@@ -78,57 +83,41 @@ internal fun NetworkUsageContent(
             }
     }
 
-    CleanXScaffoldPage(
-        title = stringResource(R.string.network_usage),
-        onBack = onBack,
-        backgroundBrush =
-            Brush.linearGradient(
-                colors =
-                    if (uiState.hasAccess && !showScanning) {
-                        listOf(DetailPageBackground, DetailPageBackground)
-                    } else {
-                        listOf(DefaultPageBackground, DefaultPageBackground)
-                    },
-            ),
-        contentPadding =
-            if (uiState.hasAccess && showScanning) {
-                PaddingValues(0.dp)
-            } else {
-                PaddingValues(horizontal = 16.dp, vertical = 0.dp)
+    if (uiState.hasAccess && !showScanning) {
+        NetworkUsageTabsPage(
+            uiState = uiState,
+            selectedIndex = visualSelectedPage,
+            pagerState = pagerState,
+            onBack = onBack,
+            onTabSelected = { index ->
+                if (index != visualSelectedPage) {
+                    scope.launch { pagerState.animateScrollToPage(index) }
+                }
             },
-        scrollEnabled = !(uiState.hasAccess && showScanning),
-    ) {
-        if (uiState.hasAccess && showScanning) {
-            ToolboxScanningContent(
-                centerIconRes = R.drawable.ic_scan_app_usage,
-                captionText = stringResource(R.string.network_usage),
-            )
-        } else if (uiState.hasAccess) {
-            Spacer(modifier = Modifier.height(22.dp))
-            NetworkUsageTabs(
-                uiState = uiState,
-                selectedIndex = visualSelectedPage,
-                onSelected = { index ->
-                    if (index != visualSelectedPage) {
-                        scope.launch { pagerState.animateScrollToPage(index) }
-                    }
+        )
+    } else {
+        CleanXScaffoldPage(
+            title = stringResource(R.string.network_usage),
+            onBack = onBack,
+            backgroundBrush =
+                Brush.linearGradient(
+                    colors = listOf(DefaultPageBackground, DefaultPageBackground),
+                ),
+            contentPadding =
+                if (uiState.hasAccess) {
+                    PaddingValues(0.dp)
+                } else {
+                    PaddingValues(horizontal = 16.dp, vertical = 0.dp)
                 },
-            )
-
-            HorizontalPager(
-                state = pagerState,
-                beyondViewportPageCount = 0,
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-            ) { page ->
-                NetworkUsagePageContent(
-                    uiState = uiState,
-                    tab = NetworkUsageTab.entries[page],
+            scrollEnabled = false,
+        ) {
+            if (uiState.hasAccess) {
+                ToolboxScanningContent(
+                    centerIconRes = R.drawable.ic_toolbox_network_usage,
+                    captionText = stringResource(R.string.network_usage),
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(100.dp))
     }
 
     if (showStopDialog) {
@@ -154,20 +143,114 @@ private val PrimaryGreen = Color(0xFF5DD595)
 private val CardRadius = 12.dp
 
 @Composable
+private fun NetworkUsageTabsPage(
+    uiState: NetworkUsageUiState,
+    selectedIndex: Int,
+    pagerState: PagerState,
+    onBack: () -> Unit,
+    onTabSelected: (Int) -> Unit,
+) {
+    val title = stringResource(R.string.network_usage)
+    SubcomposeLayout(
+        modifier = Modifier.fillMaxSize().background(DetailPageBackground),
+    ) { constraints ->
+        val header =
+            subcompose("usage-header") {
+                NetworkUsageHeader(
+                    title = title,
+                    uiState = uiState,
+                    selectedIndex = selectedIndex,
+                    onBack = onBack,
+                    onTabSelected = onTabSelected,
+                )
+            }.map { it.measure(constraints.copy(minHeight = 0)) }
+        val topInset = (header.maxOfOrNull { it.height } ?: 0).toDp()
+        val pager =
+            subcompose("usage-pager") {
+                HorizontalPager(
+                    state = pagerState,
+                    beyondViewportPageCount = 0,
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.Top,
+                ) { page ->
+                    NetworkUsagePageContent(
+                        uiState = uiState,
+                        tab = NetworkUsageTab.entries[page],
+                        topInset = topInset,
+                    )
+                }
+            }.map { it.measure(constraints) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            pager.forEach { it.place(0, 0) }
+            header.forEach { it.place(0, 0) }
+        }
+    }
+}
+
+@Composable
+private fun NetworkUsageHeader(
+    title: String,
+    uiState: NetworkUsageUiState,
+    selectedIndex: Int,
+    onBack: () -> Unit,
+    onTabSelected: (Int) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().background(DetailPageBackground),
+    ) {
+        CleanXTopAppBar(
+            title = title,
+            onBack = onBack,
+        )
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        ) {
+            Spacer(modifier = Modifier.height(22.dp))
+            NetworkUsageTabs(
+                uiState = uiState,
+                selectedIndex = selectedIndex,
+                onSelected = onTabSelected,
+            )
+        }
+    }
+}
+
+@Composable
 private fun NetworkUsagePageContent(
     uiState: NetworkUsageUiState,
     tab: NetworkUsageTab,
+    topInset: Dp,
 ) {
-    when {
-        uiState.isLoading && uiState.usage == null -> Unit
-        uiState.totalBytes(tab) <= 0L -> EmptyNetworkState()
-        else -> {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                NetworkUsageDetailsCard(uiState = uiState, tab = tab)
-            }
+    if (uiState.isLoading && uiState.usage == null) return
+    if (uiState.totalBytes(tab) <= 0L) {
+        EmptyNetworkState()
+        return
+    }
+
+    val items = uiState.displayItems(tab)
+    val maxUsage = items.maxOfOrNull { it.totalBytes }?.coerceAtLeast(1L) ?: 1L
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        contentPadding = PaddingValues(top = topInset, bottom = 100.dp),
+    ) {
+        item(key = "usage-summary-${tab.name}") {
+            NetworkUsageSummaryItem(
+                uiState = uiState,
+                tab = tab,
+                hasItems = items.isNotEmpty(),
+            )
+        }
+        itemsIndexed(
+            items = items,
+            key = { index, item -> "usage-${tab.name}-$index-${item.packageName}" },
+        ) { index, item ->
+            NetworkUsageAppRowItem(
+                item = item,
+                index = index,
+                lastIndex = items.lastIndex,
+                maxUsage = maxUsage,
+            )
         }
     }
 }
@@ -288,14 +371,15 @@ private fun EmptyNetworkState() {
         modifier =
             Modifier
                 .fillMaxSize(),
+        contentAlignment = Alignment.Center,
     ) {
         Image(
             painter = painterResource(id = R.drawable.network_usage_empty_figma),
             contentDescription = null,
             modifier =
                 Modifier
-                    .fillMaxWidth()
                     .widthIn(max = 268.dp)
+                    .fillMaxWidth()
                     .height(206.dp),
             contentScale = ContentScale.Fit,
         )
@@ -303,29 +387,61 @@ private fun EmptyNetworkState() {
 }
 
 @Composable
-private fun NetworkUsageDetailsCard(
+private fun NetworkUsageSummaryItem(
     uiState: NetworkUsageUiState,
     tab: NetworkUsageTab,
+    hasItems: Boolean,
 ) {
-    Surface(
+    Box(
         modifier =
             Modifier
                 .padding(top = 14.dp)
-                .widthIn(max = 331.dp)
-                .fillMaxWidth(),
-        color = CardBackground,
-        shape = RoundedCornerShape(CardRadius),
+                .fillMaxWidth()
+                .background(
+                    color = CardBackground,
+                    shape =
+                        if (hasItems) {
+                            RoundedCornerShape(topStart = CardRadius, topEnd = CardRadius)
+                        } else {
+                            RoundedCornerShape(CardRadius)
+                        },
+                ).padding(horizontal = 10.dp, vertical = 16.dp),
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            NetworkSummary(uiState = uiState, tab = tab)
-            NetworkAppList(items = uiState.displayItems(tab))
-        }
+        NetworkSummary(uiState = uiState, tab = tab)
+    }
+}
+
+@Composable
+private fun NetworkUsageAppRowItem(
+    item: NetworkUsageDisplayItem,
+    index: Int,
+    lastIndex: Int,
+    maxUsage: Long,
+) {
+    val isLast = index == lastIndex
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    color = CardBackground,
+                    shape =
+                        if (isLast) {
+                            RoundedCornerShape(bottomStart = CardRadius, bottomEnd = CardRadius)
+                        } else {
+                            RectangleShape
+                        },
+                ).padding(
+                    start = 10.dp,
+                    end = 10.dp,
+                    top = if (index == 0) 0.dp else 24.dp,
+                    bottom = if (isLast) 16.dp else 0.dp,
+                ),
+    ) {
+        NetworkAppRow(
+            item = item,
+            progress = (item.totalBytes.toFloat() / maxUsage).coerceIn(0.08f, 1f),
+        )
     }
 }
 
@@ -415,22 +531,6 @@ private fun SummaryColumn(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.requiredWidth(89.dp),
         )
-    }
-}
-
-@Composable
-private fun NetworkAppList(items: List<NetworkUsageDisplayItem>) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
-        val maxUsage = items.maxOfOrNull { it.totalBytes }?.coerceAtLeast(1L) ?: 1L
-        items.forEach { item ->
-            NetworkAppRow(
-                item = item,
-                progress = (item.totalBytes.toFloat() / maxUsage).coerceIn(0.08f, 1f),
-            )
-        }
     }
 }
 

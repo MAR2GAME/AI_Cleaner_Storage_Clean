@@ -44,9 +44,7 @@ app/src/main/java/com/aicleanerstorage/spaceclean/app/view/home/ui/part/HomeExit
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/junkclean/interaction/JunkCleanReducer.kt|reduce
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/junkclean/ui/part/JunkCleanContent.kt|JunkCleanContent
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/junkclean/ui/part/JunkCleanResultContent.kt|JunkCleanResultContent
-app/src/main/java/com/aicleanerstorage/spaceclean/app/view/junkclean/ui/part/JunkScanResultContent.kt|CategoryGroupSection
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/junkclean/ui/part/JunkScanResultContent.kt|JunkItemCard
-app/src/main/java/com/aicleanerstorage/spaceclean/app/view/junkclean/ui/part/JunkScanResultContent.kt|JunkScanResultContent
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/largefiles/interaction/LargeFilesManagerViewModel.kt|deleteSelectedFiles
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/largefiles/ui/LargeFilesManagerRoute.kt|LargeFilesManagerRoute
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/largefiles/ui/LargeFilesManagerScreen.kt|LargeFilesManagerScreen
@@ -64,7 +62,6 @@ app/src/main/java/com/aicleanerstorage/spaceclean/app/view/photos/interaction/Ph
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/photos/ui/PhotosManagerScreen.kt|PhotosManagerScreen
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/settings/ui/SettingsScreen.kt|SettingsScreen
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/similarphotos/ui/SimilarPhotosManagerScreen.kt|SimilarPhotosManagerScreen
-app/src/main/java/com/aicleanerstorage/spaceclean/app/view/splash/interaction/SplashReducer.kt|reduce
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/splash/ui/part/SplashContent.kt|SplashContent
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/videos/interaction/VideosManagerViewModel.kt|deleteSelectedFiles
 app/src/main/java/com/aicleanerstorage/spaceclean/app/view/videos/ui/VideosManagerScreen.kt|VideosManagerScreen

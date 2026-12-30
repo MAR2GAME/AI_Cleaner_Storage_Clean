@@ -106,6 +106,9 @@
     <string name="lock_all_apps">Kunci semua aplikasi</string>
     <string name="locked_apps">Aplikasi terkunci</string>
     <string name="my_apps">Aplikasi saya</string>
+    <string name="unlocked_apps">Aplikasi tidak terkunci</string>
+    <string name="app_lock_phone_unavailable">Telepon tidak dapat dikunci agar fungsi penting tetap tersedia.</string>
+    <string name="app_lock_settings_unavailable">Pengaturan tidak dapat dikunci agar fungsi penting tetap tersedia.</string>
     <string name="search_app">Cari aplikasi</string>
     <string name="please_enter_app_name">Masukkan nama aplikasi</string>
     <string name="turn_on_auto_lock">Aktifkan kunci otomatis</string>
@@ -309,6 +312,8 @@
     <string name="file_suggestion_battery_desc">Lihat informasi tentang baterai ponsel Anda</string>
     <string name="file_scanning_screenshots">Memindai tangkapan layar...</string>
     <string name="file_scanning_audios">Memindai audio...</string>
+    <string name="file_play_video">Putar video</string>
+    <string name="file_video_playback_error">Tidak dapat memutar video ini. Ketuk “Putar” untuk mencoba lagi.</string>
     <string name="file_scanning_similar_photos">Memindai foto serupa...</string>
     <string name="file_scanning_photo_privacy">Memindai privasi foto...</string>
     <string name="file_scanning_duplicate_files">Memindai file duplikat...</string>

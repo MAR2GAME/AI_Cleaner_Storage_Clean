@@ -135,6 +135,9 @@
     <string name="lock_all_apps">Bloquear todos os apps</string>
     <string name="locked_apps">Apps bloqueados</string>
     <string name="my_apps">Meus apps</string>
+    <string name="unlocked_apps">Apps desbloqueados</string>
+    <string name="app_lock_phone_unavailable">O telefone não pode ser bloqueado para manter as funções essenciais disponíveis.</string>
+    <string name="app_lock_settings_unavailable">As configurações não podem ser bloqueadas para manter as funções essenciais disponíveis.</string>
     <string name="search_app">Pesquisar app</string>
     <string name="please_enter_app_name">Digite o nome do app</string>
     <string name="turn_on_auto_lock">Ativar bloqueio automático</string>
@@ -311,6 +314,8 @@
     <string name="file_suggestion_battery_desc">Veja informações sobre a bateria do telefone</string>
     <string name="file_scanning_screenshots">Escaneando capturas de tela...</string>
     <string name="file_scanning_audios">Escaneando áudios...</string>
+    <string name="file_play_video">Reproduzir vídeo</string>
+    <string name="file_video_playback_error">Não é possível reproduzir este vídeo. Toque em “Reproduzir” para tentar novamente.</string>
     <string name="file_scanning_similar_photos">Escaneando fotos semelhantes...</string>
     <string name="file_scanning_photo_privacy">Escaneando privacidade das fotos...</string>
     <string name="file_scanning_duplicate_files">Escaneando arquivos duplicados...</string>

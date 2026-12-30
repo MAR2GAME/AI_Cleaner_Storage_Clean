@@ -6,7 +6,7 @@
 
 ## 背景
 
-仓库当前约 3.8 万行业务代码、25 个页面、36 个目的地，采用 layer-first（`domain / data / base / app`）包分层，只有 `:app` 与 `:junkcc` 两个 Gradle 模块。
+仓库当前约 3.8 万行业务代码、25 个页面、36 个目的地，采用 layer-first（`domain / data / base / app`）包分层，只有 `:app` 一个 Gradle 模块。
 
 历史上曾尝试 `core/*` + `feature/*` 多模块拆分，但已回退；`scripts/` 中仍留有面向旧模块树的失效脚本，本次整改已删除。
 
@@ -36,6 +36,3 @@
 
 若触发，优先拆 `:core:designsystem`、`:core:mvi`、`:core:navigation`、`:core:permission`，暂不拆 `feature/*`；同时重写模块边界检查，替代已删除的旧脚本。
 
-## 备注
-
-`:junkcc` 是独立资源模块，不属于本决策的业务模块范围。

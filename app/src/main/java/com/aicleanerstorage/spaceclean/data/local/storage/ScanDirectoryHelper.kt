@@ -8,16 +8,23 @@ import java.io.File
 internal object ScanDirectoryHelper {
     fun junkDirectories(context: Context): List<File> {
         val external = externalStorageDirectoryOrNull()
+        val allFilesAccess = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()
         val directories =
             buildList {
                 add(context.filesDir)
+                add(context.cacheDir)
+                context.externalCacheDir?.let(::add)
                 addAll(context.externalMediaDirs.filterNotNull())
                 addAll(context.getExternalFilesDirs(null).filterNotNull())
-                if (external != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()) {
-                    add(external)
-                } else {
-                    addAll(commonPublicDirectories())
-                    if (external != null) addAll(listOf(File(external, "APK"), File(external, "apk")))
+                if (external != null) {
+                    if (allFilesAccess) {
+                        add(external)
+                        add(File(external, "Android/data"))
+                    } else {
+                        addAll(commonPublicDirectories())
+                        add(File(external, "APK"))
+                        add(File(external, "apk"))
+                    }
                 }
             }
         return directories
@@ -42,6 +49,7 @@ internal object ScanDirectoryHelper {
             File(external, "Temp"),
             File(external, "temp"),
             File(external, "tmp"),
+            File(external, "Tmp"),
         ).filter { file ->
             runCatching { file.exists() && file.isDirectory && file.canRead() }.getOrDefault(false)
         }

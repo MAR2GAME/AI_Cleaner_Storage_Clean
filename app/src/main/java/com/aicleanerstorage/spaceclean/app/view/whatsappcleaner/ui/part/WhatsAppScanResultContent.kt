@@ -1,4 +1,4 @@
-﻿package com.aicleanerstorage.spaceclean.app.view.whatsappcleaner.ui.part
+package com.aicleanerstorage.spaceclean.app.view.whatsappcleaner.ui.part
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -152,7 +152,7 @@ private fun WhatsAppLogo() {
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                painter = painterResource(R.drawable.ic_whats_app_cleaner),
+                painter = painterResource(R.drawable.ic_toolbox_whatsapp_cleaner),
                 contentDescription = null,
                 modifier = Modifier.size(WhatsAppLogoSize),
             )
@@ -372,9 +372,9 @@ private val WhatsAppCleanerCategory.iconRes: Int
     get() =
         when (this) {
             WhatsAppCleanerCategory.Images -> R.drawable.ic_photos
-            WhatsAppCleanerCategory.Videos -> R.drawable.ic_videos
-            WhatsAppCleanerCategory.Audios -> R.drawable.ic_audios
-            WhatsAppCleanerCategory.Documents -> R.drawable.ic_documents
+            WhatsAppCleanerCategory.Videos -> R.drawable.ic_file_manager_videos
+            WhatsAppCleanerCategory.Audios -> R.drawable.ic_file_manager_audios
+            WhatsAppCleanerCategory.Documents -> R.drawable.ic_file_manager_documents
             WhatsAppCleanerCategory.Databases -> R.drawable.ic_file_blue
             WhatsAppCleanerCategory.Other -> R.drawable.ic_file
         }

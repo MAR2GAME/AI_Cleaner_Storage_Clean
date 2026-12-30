@@ -90,6 +90,9 @@
     <string name="lock_all_apps">Alle Apps sperren</string>
     <string name="locked_apps">Gesperrte Apps</string>
     <string name="my_apps">Meine Apps</string>
+    <string name="unlocked_apps">Entsperrte Apps</string>
+    <string name="app_lock_phone_unavailable">Das Telefon kann nicht gesperrt werden, damit wichtige Funktionen verfügbar bleiben.</string>
+    <string name="app_lock_settings_unavailable">Die Einstellungen können nicht gesperrt werden, damit wichtige Funktionen verfügbar bleiben.</string>
     <string name="search_app">App suchen</string>
     <string name="please_enter_app_name">Bitte App-Name eingeben</string>
     <string name="turn_on_auto_lock">Automatische Sperre aktivieren</string>
@@ -304,6 +307,8 @@
     <string name="file_suggestion_battery_desc">Infos zum Akku deines Telefons</string>
     <string name="file_scanning_screenshots">Screenshots werden gescannt...</string>
     <string name="file_scanning_audios">Audiodateien werden gescannt...</string>
+    <string name="file_play_video">Video abspielen</string>
+    <string name="file_video_playback_error">Das Video kann nicht abgespielt werden. Tippe auf „Abspielen“, um es erneut zu versuchen.</string>
     <string name="file_scanning_similar_photos">Ähnliche Fotos werden gescannt...</string>
     <string name="file_scanning_photo_privacy">Fotodatenschutz wird geprüft...</string>
     <string name="file_scanning_large_files">Große Dateien werden gescannt...</string>

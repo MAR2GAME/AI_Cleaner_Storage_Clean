@@ -84,6 +84,33 @@ class JunkClassificationRuleTest {
         assertEquals(JunkCategory.RESIDUAL, classify("/storage/Documents/expired.bak2"))
     }
 
+    @Test
+    fun `cache directory markers and cache file suffixes are junk`() {
+        fun classify(path: String) = JunkClassificationRule.categoryOf(candidate(path, 2048L, now), now)
+        assertEquals(JunkCategory.CACHE, classify("/storage/Download/app_cache/thumb.bin"))
+        assertEquals(JunkCategory.CACHE, classify("/storage/Documents/session.cache"))
+        assertEquals(JunkCategory.CACHE, classify("/storage/Documents/ads_cache/image.bin"))
+    }
+
+    @Test
+    fun `ad junk is recognized without flagging ordinary download names`() {
+        fun classify(path: String) = JunkClassificationRule.categoryOf(candidate(path, 2048L, now), now)
+        assertEquals(JunkCategory.CACHE, classify("/storage/Download/AdMob/banner.jpg"))
+        assertEquals(JunkCategory.CACHE, classify("/storage/Download/ad_banner.png"))
+        assertNull(classify("/storage/Download/download_report.pdf"))
+        assertNull(classify("/storage/Download/adventure.jpg"))
+        assertNull(classify("/storage/Documents/advisor.pdf"))
+    }
+
+    @Test
+    fun `wider residual directory and name markers are junk above one kilobyte`() {
+        fun classify(path: String) = JunkClassificationRule.categoryOf(candidate(path, 2048L, now), now)
+        assertEquals(JunkCategory.RESIDUAL, classify("/storage/Documents/MyBackup/file.bin"))
+        assertEquals(JunkCategory.RESIDUAL, classify("/storage/Documents/old_backup.bin"))
+        assertEquals(JunkCategory.RESIDUAL, classify("/storage/Documents/logs/trace.txt"))
+        assertNull(classify("/storage/Documents/catalog.pdf"))
+    }
+
     private fun candidate(
         path: String,
         size: Long,
