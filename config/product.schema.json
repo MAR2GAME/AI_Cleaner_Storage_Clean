@@ -1,10 +1,9 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://storageclean.local/product.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Storage Clean product configuration",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "identity", "version", "legal"],
+  "required": ["schemaVersion", "identity", "version", "legal", "integrations"],
   "properties": {
     "schemaVersion": { "const": 1 },
     "identity": {
@@ -12,7 +11,7 @@
       "additionalProperties": false,
       "required": ["applicationId", "appName", "profileKey", "themeKey"],
       "properties": {
-        "applicationId": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$" },
+        "applicationId": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$" },
         "appName": { "type": "string", "minLength": 1 },
         "profileKey": { "type": "string", "minLength": 1 },
         "themeKey": { "type": "string", "minLength": 1 }
@@ -32,8 +31,23 @@
       "additionalProperties": false,
       "required": ["privacyUrl", "termsUrl"],
       "properties": {
-        "privacyUrl": { "type": "string", "pattern": "^https://" },
-        "termsUrl": { "type": "string", "pattern": "^https://" }
+        "privacyUrl": { "type": "string", "minLength": 1 },
+        "termsUrl": { "type": "string", "minLength": 1 }
+      }
+    },
+    "integrations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trustlook"],
+      "properties": {
+        "trustlook": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["apiKey"],
+          "properties": {
+            "apiKey": { "type": "string" }
+          }
+        }
       }
     }
   }

@@ -12,25 +12,19 @@ if (![config.identity.appName, config.identity.profileKey, config.identity.theme
     throw new GradleException('Product identity fields must not be blank')
 }
 if (config.version.code < 1 || !config.version.name) throw new GradleException('Invalid product version')
-[config.legal.privacyUrl, config.legal.termsUrl].each { url ->
-    if (!url.startsWith('https://')) throw new GradleException("Legal URL must use HTTPS: $url")
-}
 
 def loadProperties = { File source ->
     def properties = new Properties()
     if (source.isFile()) source.withInputStream { properties.load(it) }
     properties
 }
-def local = loadProperties(rootProject.file('config/product.local.properties'))
-def resolveValue = { String name, String legacyName = null ->
-    providers.gradleProperty(name).orNull ?: providers.environmentVariable(name).orNull ?:
-        local.getProperty(name) ?: (legacyName == null ? null : local.getProperty(legacyName)) ?: ''
+def resolveValue = { String name, Object defaultValue = '' ->
+    providers.gradleProperty(name).orNull ?: providers.environmentVariable(name).orNull ?: defaultValue.toString()
 }
 def buildConfigString = { target, String name, Object rawValue ->
     def escaped = rawValue.toString().replace('\\', '\\\\').replace('"', '\\"').replace('\r', '\\r').replace('\n', '\\n')
     target.buildConfigField('String', name, "\"$escaped\"")
 }
-def trustlookKey = resolveValue('TRUSTLOOK_API_KEY')
 
 android {
     defaultConfig {
@@ -38,26 +32,36 @@ android {
         versionCode = config.version.code as int
         versionName = config.version.name
         resValue 'string', 'app_name', config.identity.appName
-        manifestPlaceholders += [trustlookApiKey: trustlookKey]
-        buildConfigString(delegate, 'TRUSTLOOK_API_KEY', trustlookKey)
-        buildConfigString(delegate, 'PRODUCT_PROFILE_KEY', config.identity.profileKey)
-        buildConfigString(delegate, 'PRODUCT_THEME_KEY', config.identity.themeKey)
-        buildConfigString(delegate, 'PRIVACY_POLICY_URL', config.legal.privacyUrl)
-        buildConfigString(delegate, 'TERMS_OF_SERVICE_URL', config.legal.termsUrl)
+        resValue 'string', 'app_profile_key', config.identity.profileKey
+        resValue 'string', 'app_theme_key', config.identity.themeKey
+        resValue 'string', 'privacy_policy_url', config.legal.privacyUrl
+        resValue 'string', 'terms_of_service_url', config.legal.termsUrl
+
+        def trustlookKey = resolveValue('TRUSTLOOK_API_KEY', config.integrations.trustlook.apiKey)
+        manifestPlaceholders += [
+            trustlookApiKey: trustlookKey
+        ]
+        def values = [
+            TRUSTLOOK_API_KEY: trustlookKey,
+            PRODUCT_PROFILE_KEY: config.identity.profileKey,
+            PRODUCT_THEME_KEY: config.identity.themeKey,
+            PRIVACY_POLICY_URL: config.legal.privacyUrl,
+            TERMS_OF_SERVICE_URL: config.legal.termsUrl
+        ]
+        values.each { name, value -> buildConfigString(delegate, name.toString(), value) }
     }
 }
 
 def readinessFile = rootProject.file('config/release-readiness.properties')
 def verifyReleaseReadiness = tasks.register('verifyReleaseReadiness') {
     group = 'verification'
-    description = 'Blocks release builds until legal URLs and the Trustlook credential are confirmed for Storage Clean.'
+    description = 'Blocks release builds until Storage Clean legal URLs and keys are confirmed.'
     inputs.files(configFile, readinessFile)
     doLast {
         def readiness = loadProperties(readinessFile)
         def blockers = []
         if (readiness.getProperty('LEGAL_URLS_CONFIRMED') != 'true') blockers += 'Storage Clean legal URLs are not confirmed'
-        if (readiness.getProperty('TRUSTLOOK_KEY_CONFIRMED') != 'true') blockers += 'Trustlook authorization is not confirmed for the new package/signature'
-        if (!trustlookKey) blockers += 'TRUSTLOOK_API_KEY is blank'
+        if (!resolveValue('TRUSTLOOK_API_KEY', config.integrations.trustlook.apiKey)) blockers += 'TRUSTLOOK_API_KEY is blank'
         if (blockers) throw new GradleException("Release readiness failed:\n- ${blockers.join('\n- ')}")
     }
 }

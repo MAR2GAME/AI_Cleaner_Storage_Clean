@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Storage Clean</string>
     <string name="app_lock_usage_permission_desc">Locate Storage Clean and toggle on permission.</string>
     <string name="app_lock_overlay_permission_desc">Locate Storage Clean and toggle on permission.</string>
     <string name="permission_usage_desc">To show app usage details, please allow Storage Clean in Usage Access settings.</string>
     <string name="permission_network_usage_desc">To show network usage details, please allow Storage Clean in Usage Access settings.</string>
     <string name="permission_app_lock_usage_desc">To detect when protected apps are opened, please allow Storage Clean in Usage Access settings.</string>
     <string name="permission_notification_desc">To tidy notifications automatically, please allow Storage Clean in Notification Access settings.</string>
+    <string name="permission_post_notifications_desc">Allow notifications to get cleaning results and scan reminders.</string>
     <string name="permission_overlay_desc">To show the PIN screen above protected apps, please allow Storage Clean to draw over other apps.</string>
     <string name="rate_title">How would you rate us ?</string>
     <string name="rate_feedback_message">Thanks for your feedback. We will keep improving Storage Clean.</string>
@@ -45,6 +45,9 @@
     <string name="cleaning_selected_files">Cleaning selected files...</string>
     <string name="scan_loading_fallback">Scanning...</string>
     <string name="delete_loading_fallback">Deleting...</string>
+    <string name="load_failed">Unable to load. Please try again.</string>
+    <string name="speed_test_failed">Speed test failed. Please try again.</string>
+    <string name="permission_denied">Permission denied. Please grant access in settings.</string>
     <string name="device_info_load_failed">Unable to load device information.</string>
     <string name="file_scan_failed">File scan failed.</string>
     <string name="duplicate_scan_failed">Duplicate file scan failed.</string>
@@ -103,6 +106,9 @@
     <string name="lock_all_apps">Lock All Apps</string>
     <string name="locked_apps">Locked Apps</string>
     <string name="my_apps">My Apps</string>
+    <string name="unlocked_apps">Unlocked Apps</string>
+    <string name="app_lock_phone_unavailable">Phone cannot be locked to keep essential functions available.</string>
+    <string name="app_lock_settings_unavailable">Settings cannot be locked to keep essential functions available.</string>
     <string name="running_in_background">Running in background</string>
     <string name="wait_seconds">Too many failed attempts. Please wait 30 seconds</string>
     <string name="change_pin">Change PIN</string>
@@ -265,6 +271,8 @@
     <string name="file_scanning_screenshots">Scanning screenshots...</string>
     <string name="file_scanning_videos">Scanning videos...</string>
     <string name="file_scanning_audios">Scanning audios...</string>
+    <string name="file_play_video">Play video</string>
+    <string name="file_video_playback_error">Unable to play this video. Tap play to try again.</string>
     <string name="file_scanning_similar_photos">Scanning similar photos...</string>
     <string name="file_scanning_photo_privacy">Scanning photo privacy...</string>
     <string name="file_scanning_large_files">Scanning large files...</string>
@@ -455,4 +463,19 @@
     <string name="device_progress_ram_label">RAM:</string>
     <string name="device_progress_storage_label">Storage:</string>
     <string name="wifi_ssid_label">SSID</string>
+    <string name="similar_photo_grouping_hint">Grouped by album, modification date and similar file size. Review photos before deleting.</string>
+    <string name="junk_review_hint">Review suggested files before selecting them. Only this app’s cache is selected by default.</string>
+    <string name="cleanup_stopped_summary">Stopped. Removed %1$d files (%2$s).</string>
+    <string name="available_memory_increase">Available memory increased by %1$s during cleanup.</string>
+    <string name="network_speed_estimated">Estimated speed</string>
+    <string name="settings_post_notifications">Notifications</string>
+    <string name="settings_media_location_permission">Photo Location</string>
+    <string name="permission_media_location_desc">To find photos that contain location data, please grant photo location access.</string>
+    <string name="duplicates_skipped">Skipped %1$d files. The files may have changed, or a matching copy could not be verified or removed.</string>
+    <string name="duplicates_pending_verification">Needs verification · %1$s</string>
+    <string name="common_notification_action_1">@string/junk_removal</string>
+    <string name="common_notification_action_2">@string/home_tab_file_manager</string>
+    <string name="common_notification_action_3">@string/home_tab_toolbox</string>
+    <string name="common_notification_action_4">@string/nav_battery_info</string>
+    <string name="settings_version">Version</string>
 </resources>

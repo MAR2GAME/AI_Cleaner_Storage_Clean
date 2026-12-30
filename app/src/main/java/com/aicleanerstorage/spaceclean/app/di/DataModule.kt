@@ -1,96 +1,113 @@
 package com.aicleanerstorage.spaceclean.app.di
 
-import com.aicleanerstorage.spaceclean.feature.antivirus.TrustlookVirusScanEngine
-import com.aicleanerstorage.spaceclean.feature.antivirus.VirusSecurityRepositoryImpl
-import com.aicleanerstorage.spaceclean.feature.antivirus.AntivirusPreferencesImpl
-import com.aicleanerstorage.spaceclean.feature.antivirus.AntivirusPreferences
-import com.aicleanerstorage.spaceclean.feature.antivirus.VirusScanEngine
-import com.aicleanerstorage.spaceclean.feature.antivirus.VirusSecurityRepository
-import com.aicleanerstorage.spaceclean.feature.applock.AppLockMonitoringControllerImpl
-import com.aicleanerstorage.spaceclean.feature.applock.AppLockRepositoryImpl
-import com.aicleanerstorage.spaceclean.feature.toolbox.shared.network.AndroidNetworkInfoReader
-import com.aicleanerstorage.spaceclean.feature.toolbox.appusage.data.AppUsageRepositoryImpl
-import com.aicleanerstorage.spaceclean.feature.toolbox.battery.data.BatteryHistoryRepositoryImpl
-import com.aicleanerstorage.spaceclean.feature.toolbox.battery.data.BackgroundBatterySamplingPreferencesImpl
-import com.aicleanerstorage.spaceclean.feature.junkclean.CleanRepositoryImpl
-import com.aicleanerstorage.spaceclean.feature.toolbox.shared.device.DeviceInfoRepositoryImpl
-import com.aicleanerstorage.spaceclean.feature.files.shared.data.FileRepositoryImpl
-import com.aicleanerstorage.spaceclean.feature.files.duplicates.data.DuplicateFilesPreferencesImpl
-import com.aicleanerstorage.spaceclean.feature.files.duplicates.data.DuplicateFilesPreferences
-import com.aicleanerstorage.spaceclean.feature.onboarding.OnboardingPreferencesImpl
-import com.aicleanerstorage.spaceclean.feature.onboarding.OnboardingPreferences
-import com.aicleanerstorage.spaceclean.feature.toolbox.shared.network.NetworkRepositoryImpl
-import com.aicleanerstorage.spaceclean.feature.settings.SettingsRepositoryImpl
-import com.aicleanerstorage.spaceclean.feature.notificationcleaner.AndroidNotificationSettingsGateway
-import com.aicleanerstorage.spaceclean.feature.notificationcleaner.NotificationRepository
-import com.aicleanerstorage.spaceclean.feature.notificationcleaner.NotificationRepositoryImpl
-import com.aicleanerstorage.spaceclean.feature.notificationcleaner.NotificationSettingsGateway
-import com.aicleanerstorage.spaceclean.feature.toolbox.battery.data.BatteryHistorySamplerImpl
-import com.aicleanerstorage.spaceclean.feature.applock.AppLockMonitoringController
-import com.aicleanerstorage.spaceclean.feature.applock.AppLockRepository
-import com.aicleanerstorage.spaceclean.feature.applock.AppLockMonitoringService
-import com.aicleanerstorage.spaceclean.app.background.BackgroundAppLockMonitoringService
-import com.aicleanerstorage.spaceclean.feature.toolbox.appusage.data.AppUsageRepository
-import com.aicleanerstorage.spaceclean.feature.toolbox.battery.data.BatteryHistorySampler
-import com.aicleanerstorage.spaceclean.feature.toolbox.battery.data.BatteryHistoryRepository
-import com.aicleanerstorage.spaceclean.feature.toolbox.battery.data.BackgroundBatterySamplingPreferences
-import com.aicleanerstorage.spaceclean.feature.junkclean.CleanRepository
-import com.aicleanerstorage.spaceclean.feature.junkclean.CleanSessionStore
-import com.aicleanerstorage.spaceclean.feature.toolbox.shared.device.DeviceInfoRepository
-import com.aicleanerstorage.spaceclean.feature.files.shared.data.FileRepository
-import com.aicleanerstorage.spaceclean.feature.toolbox.shared.network.NetworkInfoReader
-import com.aicleanerstorage.spaceclean.feature.toolbox.shared.network.NetworkRepository
-import com.aicleanerstorage.spaceclean.feature.settings.SettingsRepository
-import com.aicleanerstorage.spaceclean.feature.junkclean.scanner.SharedScanState
-import com.aicleanerstorage.spaceclean.common.storage.preferences.AppPreferences
-import com.aicleanerstorage.spaceclean.common.storage.preferences.CleanupHistoryStore
-import com.aicleanerstorage.spaceclean.common.storage.preferences.DefaultCleanupHistoryStore
-import com.aicleanerstorage.spaceclean.common.permission.PermissionPreferences
-import com.aicleanerstorage.spaceclean.app.AppConfig
-import com.aicleanerstorage.spaceclean.app.background.AppBackgroundRuntimeService
-import com.aicleanerstorage.spaceclean.app.background.BackgroundBatterySamplingController
+import com.aicleanerstorage.spaceclean.BuildConfig
+import com.aicleanerstorage.spaceclean.app.background.AppRuntimeService
+import com.aicleanerstorage.spaceclean.app.background.BatterySamplingSync
+import com.aicleanerstorage.spaceclean.app.permission.ActivityMediaDeletionRequester
+import com.aicleanerstorage.spaceclean.base.permission.MediaDeletionRequester
+import com.aicleanerstorage.spaceclean.data.local.battery.BatteryHistorySampler
+import com.aicleanerstorage.spaceclean.data.local.files.DirectoryFileDataSource
+import com.aicleanerstorage.spaceclean.data.local.files.FileDeletionDataSource
+import com.aicleanerstorage.spaceclean.data.local.network.NetworkSpeedEndpoints
+import com.aicleanerstorage.spaceclean.data.local.preferences.PreferencesDataSource
+import com.aicleanerstorage.spaceclean.data.local.security.TrustlookVirusScanner
+import com.aicleanerstorage.spaceclean.data.local.storage.MediaDeletionAuthorization
+import com.aicleanerstorage.spaceclean.data.local.whatsapp.WhatsAppFileDataSource
+import com.aicleanerstorage.spaceclean.data.repository.DefaultAppLockRepository
+import com.aicleanerstorage.spaceclean.data.repository.DefaultAppSettingsRepository
+import com.aicleanerstorage.spaceclean.data.repository.DefaultAppUsageRepository
+import com.aicleanerstorage.spaceclean.data.repository.DefaultBatteryHistoryRepository
+import com.aicleanerstorage.spaceclean.data.repository.DefaultDeviceInfoRepository
+import com.aicleanerstorage.spaceclean.data.repository.DefaultJunkCleanRepository
+import com.aicleanerstorage.spaceclean.data.repository.DefaultManagedFileRepository
+import com.aicleanerstorage.spaceclean.data.repository.DefaultNetworkRepository
+import com.aicleanerstorage.spaceclean.data.repository.DefaultNotificationCleanerRepository
+import com.aicleanerstorage.spaceclean.data.repository.DefaultSimilarPhotoRepository
+import com.aicleanerstorage.spaceclean.data.repository.DefaultVirusSecurityRepository
+import com.aicleanerstorage.spaceclean.data.repository.DefaultWhatsAppCleanerRepository
+import com.aicleanerstorage.spaceclean.domain.port.AppLockRepository
+import com.aicleanerstorage.spaceclean.domain.port.AppSettingsRepository
+import com.aicleanerstorage.spaceclean.domain.port.AppUsageRepository
+import com.aicleanerstorage.spaceclean.domain.port.BatteryHistoryRecorder
+import com.aicleanerstorage.spaceclean.domain.port.BatteryHistoryRepository
+import com.aicleanerstorage.spaceclean.domain.port.BatterySamplingControl
+import com.aicleanerstorage.spaceclean.domain.port.DeviceInfoRepository
+import com.aicleanerstorage.spaceclean.domain.port.JunkCleanRepository
+import com.aicleanerstorage.spaceclean.domain.port.ManagedFileRepository
+import com.aicleanerstorage.spaceclean.domain.port.NetworkRepository
+import com.aicleanerstorage.spaceclean.domain.port.NotificationCleanerRepository
+import com.aicleanerstorage.spaceclean.domain.port.SimilarPhotoRepository
+import com.aicleanerstorage.spaceclean.domain.port.VirusScanner
+import com.aicleanerstorage.spaceclean.domain.port.VirusSecurityRepository
+import com.aicleanerstorage.spaceclean.domain.port.WhatsAppCleanerRepository
+import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val dataModule: Module =
     module {
-        single { AppPreferences(androidContext()) }
-        single { PermissionPreferences(get()) }
-        single<BackgroundBatterySamplingPreferences> { BackgroundBatterySamplingPreferencesImpl(get()) }
+        single { PreferencesDataSource(androidContext()) }
+        single(named("applock")) { PreferencesDataSource(androidContext(), "phone_cleaner_sp") }
+        single(named("notification")) { PreferencesDataSource(androidContext(), "notification_blocker") }
+        single { MediaDeletionAuthorization() }
+        single { ActivityMediaDeletionRequester() }
+        single<MediaDeletionRequester> { get<ActivityMediaDeletionRequester>() }
         single {
             val context = androidContext()
-            BackgroundBatterySamplingController(
-                preferences = get(),
-                hasNotificationPermission = { AppConfig.hasPostNotificationsPermission(context) },
-                enableServiceSampling = { AppBackgroundRuntimeService.enableBatterySampling(context) },
-                disableServiceSampling = { AppBackgroundRuntimeService.disableBatterySampling(context) },
+            DefaultManagedFileRepository(
+                context = context,
+                deletion = FileDeletionDataSource(context, get<MediaDeletionRequester>(), get()),
+                settings = get<AppSettingsRepository>(),
             )
         }
-        single<CleanupHistoryStore> { DefaultCleanupHistoryStore(get()) }
-        single<DeviceInfoRepository> { DeviceInfoRepositoryImpl(androidContext()) }
-        single<VirusScanEngine> { TrustlookVirusScanEngine(androidContext()) }
-        single<VirusSecurityRepository> { VirusSecurityRepositoryImpl(androidContext()) }
-        single<AntivirusPreferences> { AntivirusPreferencesImpl(get()) }
-        single<AppLockRepository> { AppLockRepositoryImpl(androidContext()) }
-        single<AppLockMonitoringService> { BackgroundAppLockMonitoringService(androidContext()) }
-        single<AppLockMonitoringController> { AppLockMonitoringControllerImpl(get(), get()) }
-        single<AppUsageRepository> { AppUsageRepositoryImpl(androidContext()) }
-        single<NetworkInfoReader> { AndroidNetworkInfoReader(androidContext()) }
-        single<NetworkRepository> { NetworkRepositoryImpl(androidContext()) }
-        single<FileRepository> { FileRepositoryImpl(androidContext()) }
-        single<DuplicateFilesPreferences> { DuplicateFilesPreferencesImpl(get()) }
-        single<OnboardingPreferences> { OnboardingPreferencesImpl(get()) }
-        single<CleanSessionStore> { SharedScanState() }
-        single<CleanRepository> { CleanRepositoryImpl(androidContext(), get()) }
-        single<SettingsRepository> { SettingsRepositoryImpl(get()) }
-        single<NotificationRepository> { NotificationRepositoryImpl(androidContext()) }
-        single<NotificationSettingsGateway> { AndroidNotificationSettingsGateway() }
-        single<BatteryHistoryRepository> { BatteryHistoryRepositoryImpl(androidContext()) }
-        single<BatteryHistorySampler> {
-            BatteryHistorySamplerImpl(
-                deviceInfoRepository = get(),
-                historyRepository = get(),
+        single<ManagedFileRepository> { get<DefaultManagedFileRepository>() }
+        single {
+            DefaultJunkCleanRepository(
+                androidContext(),
+                get<MediaDeletionRequester>(),
+                get(),
+                get<AppSettingsRepository>(),
             )
         }
+        single<JunkCleanRepository> { get<DefaultJunkCleanRepository>() }
+        single<BatterySamplingControl> {
+            val context = androidContext()
+            val settingsRepository = get<AppSettingsRepository>()
+            val appLockRepository = get<AppLockRepository>()
+            BatterySamplingSync(
+                settingsRepository = settingsRepository,
+                syncRuntime = { AppRuntimeService.reconcile(context, appLockRepository, settingsRepository) },
+            )
+        }
+        single { DefaultDeviceInfoRepository(androidContext(), Dispatchers.IO) }
+        single<DeviceInfoRepository> { get<DefaultDeviceInfoRepository>() }
+        single<VirusScanner> { TrustlookVirusScanner(androidContext(), BuildConfig.TRUSTLOOK_API_KEY) }
+        single<VirusSecurityRepository> { DefaultVirusSecurityRepository(androidContext(), get()) }
+        single<AppLockRepository> { DefaultAppLockRepository(androidContext(), get(named("applock"))) }
+        single<AppUsageRepository> { DefaultAppUsageRepository(androidContext()) }
+        single { DefaultNetworkRepository(androidContext(), NetworkSpeedEndpoints()) }
+        single<NetworkRepository> { get<DefaultNetworkRepository>() }
+        single { DirectoryFileDataSource(androidContext()) }
+        single { WhatsAppFileDataSource(get()) }
+        single<WhatsAppCleanerRepository> {
+            DefaultWhatsAppCleanerRepository(
+                source = get(),
+                files = get<ManagedFileRepository>(),
+            )
+        }
+        single<SimilarPhotoRepository> { DefaultSimilarPhotoRepository(get()) }
+        single<AppSettingsRepository> { DefaultAppSettingsRepository(get()) }
+        single<NotificationCleanerRepository> {
+            val context = androidContext()
+            DefaultNotificationCleanerRepository(
+                context = context,
+                retainContent = false,
+                preferences = get(named("notification")),
+                settings = get<AppSettingsRepository>(),
+            )
+        }
+        single<BatteryHistoryRepository> { DefaultBatteryHistoryRepository(androidContext()) }
+        single<BatteryHistoryRecorder> { BatteryHistorySampler(get(), get(), Dispatchers.IO) }
     }

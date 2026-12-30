@@ -7,11 +7,16 @@
     "themeKey": "storage_clean"
   },
   "version": {
-    "code": 1,
-    "name": "1.0.0"
+    "code": 12,
+    "name": "1.0.11"
   },
   "legal": {
     "privacyUrl": "https://sites.google.com/view/aicleanerstorageclean/home",
     "termsUrl": "https://sites.google.com/view/aicleaner-storageclean/home"
+  },
+  "integrations": {
+    "trustlook": {
+      "apiKey": "72dc1403e0c882dc5ed1e0610a023f9d417e077defeeefdfcb52eb8d"
+    }
   }
 }

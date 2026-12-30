@@ -1,0 +1,17 @@
+{
+  "package": "com.aicleanerstorage.spaceclean",
+  "ABTestName": "",
+  "PlayIntegrityID": 216278718827,
+  "highEcpm": 0,
+  "serverUrl": "https://api.newminigame.online",
+  "serverAppID": 20031,
+  "serverClientKey": "828196687b574ac1bded218a4bd6096f",
+  "isAutoLogin": true,
+  "parseTokenPath": "/parseToken",
+  "ipInfoPath": "/getIpInfoV2",
+  "initLogPath": "/server/user/initLog",
+  "platformLoginPath": "/server/user/platformLogin",
+  "autoLoginreflushtokenPath": "/server/user/autoLoginreflushtoken",
+  "uploadUserPath": "/server/user/uploadUser",
+  "searchConfigsPath": "/server/user/searchConfigs"
+}
